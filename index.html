@@ -951,9 +951,109 @@ body[data-theme="dark"] .mini-recipe-price { color:color-mix(in srgb,var(--green
   .meal-slot-title-row { align-items:center; }
 }
 
+
+
+/* Sidebar: its navigation can scroll independently of the content area. */
+.sidebar {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent, var(--green)) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.sidebar::-webkit-scrollbar { width: 7px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent, var(--green)) 48%, transparent); border-radius: 20px; }
+.sidebar-spacer { flex: 0 0 12px; min-height: 12px; }
+
+/* Clear, accessible warning when whole-pack purchases exceed the weekly limit. */
+.budget-overrun {
+  display:flex; align-items:flex-start; gap:11px;
+  margin:12px 0; padding:13px 15px;
+  border:1px solid #e6a18b; border-radius:13px;
+  background:#fff0e9; color:#8d3926;
+  box-shadow:0 5px 16px rgba(153,64,39,.07);
+  font-size:12px; line-height:1.55;
+}
+.budget-overrun > svg { width:19px; height:19px; flex:0 0 19px; margin-top:1px; stroke:currentColor; fill:none; }
+.budget-overrun strong { display:block; font-size:13px; margin-bottom:2px; }
+.budget-overrun small { display:block; margin-top:3px; color:inherit; opacity:.82; font-size:10px; }
+body[data-theme="dark"] .budget-overrun {
+  background:color-mix(in srgb, #b94d35 22%, var(--surface));
+  border-color:color-mix(in srgb, #e88970 52%, var(--line));
+  color:#ffd0c2;
+}
+.budget-check-note {
+  display:flex; align-items:flex-start; gap:9px; margin:12px 0; padding:11px 13px;
+  background:var(--surface-soft); border:1px solid var(--line); border-radius:12px;
+  color:var(--muted); font-size:11px; line-height:1.5;
+}
+.budget-check-note svg { flex:0 0 17px; width:17px; height:17px; stroke:currentColor; fill:none; }
+
+/* Calm motion for the plate and the leaf mark. */
+.plate { animation: list-plate-float 5.8s ease-in-out infinite; transform-origin:50% 50%; }
+.plate-inner { animation: list-food-drift 8s ease-in-out infinite; }
+.hero-spark.a { animation: list-sparkle 3.8s ease-in-out infinite; }
+.hero-spark.b { animation: list-sparkle 4.6s ease-in-out -1.6s infinite; }
+.brand-mark { animation: list-brand-pulse 4.5s ease-in-out infinite; transform-origin:center; }
+.brand-mark svg { transform-origin:50% 50%; animation:list-leaf-sway 4.8s ease-in-out infinite; }
+@keyframes list-plate-float { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-8px) rotate(2deg); } }
+@keyframes list-food-drift { 0%,100% { transform:rotate(0deg) scale(1); } 50% { transform:rotate(3deg) scale(1.025); } }
+@keyframes list-sparkle { 0%,100% { opacity:.55; transform:scale(.88) rotate(-8deg); } 50% { opacity:1; transform:scale(1.18) rotate(12deg); } }
+@keyframes list-brand-pulse { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--accent,var(--green)) 0%,transparent); } 50% { box-shadow:0 0 0 5px color-mix(in srgb,var(--accent,var(--green)) 15%,transparent); } }
+@keyframes list-leaf-sway { 0%,100% { transform:rotate(-4deg); } 50% { transform:rotate(5deg); } }
+
+/* Seasonal atmosphere. These layers never intercept clicks or keyboard focus. */
+#seasonal-layer { position:fixed; inset:0; z-index:80; overflow:hidden; pointer-events:none; contain:layout style; }
+.seasonal-falling {
+  position:fixed; top:-34px; left:0; display:block; pointer-events:none; user-select:none;
+  line-height:1; white-space:nowrap; opacity:.92; will-change:transform,opacity;
+  text-shadow:0 1px 5px rgba(24,38,28,.12);
+  animation: list-seasonal-fall var(--fall-duration,6s) linear forwards;
+}
+@keyframes list-seasonal-fall {
+  0% { transform:translate3d(0,0,0) rotate(0deg); opacity:0; }
+  9% { opacity:.95; }
+  82% { opacity:.88; }
+  100% { transform:translate3d(var(--fall-x,50px),var(--fall-y,100vh),0) rotate(var(--fall-rotation,300deg)); opacity:.82; }
+}
+.seasonal-host { position:relative; overflow:visible !important; isolation:isolate; }
+.seasonal-collected {
+  position:absolute; z-index:5; display:block; pointer-events:none; user-select:none;
+  line-height:1; white-space:nowrap; opacity:.96; transform:rotate(var(--rest-rotation,0deg));
+  filter:drop-shadow(0 1px 1px rgba(20,30,22,.14));
+}
+.seasonal-scattering {
+  position:fixed !important; z-index:82; display:block; pointer-events:none; user-select:none;
+  line-height:1; white-space:nowrap;
+  animation:list-seasonal-scatter .62s cubic-bezier(.16,.76,.35,1) forwards;
+}
+@keyframes list-seasonal-scatter {
+  0% { opacity:1; transform:translate3d(0,0,0) rotate(0deg) scale(1); }
+  100% { opacity:0; transform:translate3d(var(--scatter-x,30px),var(--scatter-y,-45px),0) rotate(var(--scatter-rotation,220deg)) scale(.55); }
+}
+.seasonal-settings-status {
+  margin-top:13px; padding:11px 13px; border:1px solid var(--accent-line,var(--line));
+  border-radius:11px; background:var(--accent-soft,var(--surface-soft));
+  color:var(--muted); font-size:10px; line-height:1.55;
+}
+.seasonal-settings-status strong { color:var(--ink); }
+@media (max-width:850px) {
+  .sidebar { overflow-y:auto; height:100dvh; max-height:100dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate, .plate-inner, .hero-spark, .brand-mark, .brand-mark svg { animation:none !important; }
+  .seasonal-falling, .seasonal-scattering { animation:none !important; display:none !important; }
+}
+body[data-motion="reduced"] .plate,
+body[data-motion="reduced"] .plate-inner,
+body[data-motion="reduced"] .hero-spark,
+body[data-motion="reduced"] .brand-mark,
+body[data-motion="reduced"] .brand-mark svg { animation:none !important; }
+body[data-motion="reduced"] #seasonal-layer { display:none !important; }
+
 </style>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 </head>
 <body>
   <div class="app-layout">
@@ -1002,6 +1102,7 @@ body[data-theme="dark"] .mini-recipe-price { color:color-mix(in srgb,var(--green
       <div id="app-content" class="content-wrap" aria-live="polite"></div>
     </main>
   </div>
+  <div id="seasonal-layer" aria-hidden="true"></div>
 
   <dialog id="recipe-dialog" class="modal modal-wide">
     <form id="recipe-form" method="dialog">
@@ -1352,6 +1453,8 @@ function render() {
   $$('.nav-item[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===activeView));
   const views = { dashboard:renderDashboard, menu:renderMenu, recipes:renderRecipes, cart:renderCart, pantry:renderPantry, products:renderProducts, personalization:renderPersonalization, settings:renderSettings };
   $('#app-content').innerHTML = (views[activeView] || renderDashboard)();
+  refreshSeasonalTargets();
+  updateSeasonalStatus();
 }
 function pageHead(title, description, actions='') {
   return `<div class="page-head"><div><div class="eyebrow">ПЛАНИРУЙТЕ СПОКОЙНО</div><h1>${title}</h1><p class="page-description">${description}</p></div><div class="page-actions">${actions}</div></div>`;
@@ -1360,6 +1463,20 @@ function button(label, action, style='button-secondary', iconName='') { return `
 function planFor(day, meal) { return data.plan.find(x=>x.day_index===day && x.meal_type===meal); }
 function emptyState(title, text, action='', actionText='') {
   return `<div class="empty-state"><div class="empty-illustration">${icon('leaf')}</div><h3>${title}</h3><p>${text}</p>${action ? `<button class="button button-primary" data-action="${action}">${actionText}</button>`:''}</div>`;
+}
+function budgetNotice(summary) {
+  if (!summary) return '';
+  if (summary.checkout_cost == null) {
+    const detail = Number(summary.unknown_prices || 0) > 0
+      ? `В списке покупок есть ${Number(summary.unknown_prices)} товар(а) без цены. Добавьте цены в каталоге, чтобы получить точный итог.`
+      : 'Некоторые ингредиенты ещё не связаны с продуктами каталога. Сопоставьте их, чтобы получить точный итог.';
+    return `<div class="budget-check-note" role="status">${icon('info')}<span>Нельзя достоверно проверить недельный бюджет: ${detail}</span></div>`;
+  }
+  const total = Number(summary.checkout_cost);
+  const limit = Number(summary.budget || 0);
+  const exceeded = total - limit;
+  if (!(exceeded > 0.000001)) return '';
+  return `<div class="budget-overrun" role="alert">${icon('alert')}<span><strong>Внимание: недельный бюджет превышен на ${money(exceeded)}.</strong>Планируемая сумма покупки целых упаковок — ${money(total)} при установленном лимите ${money(limit)}.<small>Сократите список покупок, замените блюда или увеличьте недельный бюджет в настройках.</small></span></div>`;
 }
 function renderDashboard() {
   const summary = data.summary;
@@ -1382,6 +1499,7 @@ function renderDashboard() {
       <div class="metric-card"><div class="metric-top"><span>Нужно купить</span><span class="metric-icon">${icon('basket')}</span></div><div class="metric-value">${summary.checkout_cost==null?'—':money(summary.checkout_cost)}</div><div class="metric-foot">Целые упаковки, которых не хватает</div></div>
       <div class="metric-card"><div class="metric-top"><span>Продуктов в корзине</span><span class="metric-icon">${icon('package')}</span></div><div class="metric-value">${summary.cart_count}</div><div class="metric-foot">Уже учтены домашние запасы</div></div>
     </section>
+    ${budgetNotice(summary)}
     <section class="dashboard-grid">
       <div class="panel panel-pad">
         <div class="panel-head"><div><h2>План на неделю</h2><p>Короткий обзор расписания блюд</p></div><button class="inline-link" data-action="view-menu">Все дни →</button></div>
@@ -1412,6 +1530,7 @@ function renderMenu() {
   }
   return `${pageHead('Меню недели','Семь дней, выбранные приёмы пищи и блюда, которые можно приготовить на вашей кухне.',`${button('Пересобрать меню','generate','button-primary','refresh')}${button('К покупкам','view-cart','button-quiet','basket')}`)}
     <div class="alert-note" style="margin-bottom:15px">${icon('info')}<span>Закреплённые блюда не меняются при повторной генерации. После замены блюда или порций корзина и бюджет пересчитываются автоматически.</span></div>
+    ${budgetNotice(summary)}
     <div class="menu-week">${days}</div>
     <div class="panel panel-pad section-gap"><div class="panel-head"><div><h2>Итог по меню</h2><p>Стоимость ингредиентов и сумма новых покупок</p></div></div><div class="metric-grid" style="margin:0"><div class="metric-card"><div class="metric-top">Блюд в плане</div><div class="metric-value">${summary.plan_count}</div></div><div class="metric-card"><div class="metric-top">Использованные ингредиенты</div><div class="metric-value">${money(summary.used_cost)}</div></div><div class="metric-card"><div class="metric-top">Нужно оплатить</div><div class="metric-value">${money(summary.checkout_cost)}</div></div></div></div>`;
 }
@@ -1443,7 +1562,7 @@ function renderCart() {
   const unchecked = cart.filter(x=>!x.bought).length;
   const bought = cart.filter(x=>x.bought).length;
   return `${pageHead('Список покупок','Объединённые ингредиенты из меню, недостающее количество и целые упаковки.',button('Открыть меню','view-menu','button-quiet','calendar'))}
-    ${cart.length?`<div class="cart-layout"><div class="panel">${grouped}<div style="padding:13px 18px;border-top:1px solid #f0f2ed;color:#98a39a;font-size:10px">Отмечено купленным: ${bought} · Осталось: ${unchecked}</div></div><aside class="panel cart-summary"><h2>Итог покупок</h2><div class="cart-summary-line"><span>Товаров к покупке</span><strong>${unchecked}</strong></div><div class="cart-summary-line"><span>Уже куплено</span><strong>${bought}</strong></div><div class="cart-summary-line"><span>Стоимость расхода продуктов</span><strong>${money(data.summary.used_cost)}</strong></div><div class="cart-summary-line cart-summary-total"><span>На кассе за упаковки</span><strong>${money(data.summary.checkout_cost)}</strong></div><div class="cart-summary-line"><span>Недельный бюджет</span><strong>${money(data.summary.budget)}</strong></div><div class="cart-summary-line"><span>Остаток бюджета</span><strong>${data.summary.budget_remaining==null?'—':money(data.summary.budget_remaining)}</strong></div>${data.summary.unknown_prices?`<div class="callout">${data.summary.unknown_prices} товар(а) без цены. Добавьте цены в каталоге, чтобы получить полный итог.</div>`:''}<p>Сумма на кассе учитывает целые упаковки. Остатки после приготовления останутся в домашних запасах.</p></aside></div>`:emptyState('Корзина пока пустая','Сначала добавьте блюда в меню. Мы объединим одинаковые ингредиенты и вычтем домашние запасы.','view-menu','Перейти к меню')}`;
+    ${cart.length?`<div class="cart-layout"><div class="panel">${grouped}<div style="padding:13px 18px;border-top:1px solid #f0f2ed;color:#98a39a;font-size:10px">Отмечено купленным: ${bought} · Осталось: ${unchecked}</div></div><aside class="panel cart-summary"><h2>Итог покупок</h2><div class="cart-summary-line"><span>Товаров к покупке</span><strong>${unchecked}</strong></div><div class="cart-summary-line"><span>Уже куплено</span><strong>${bought}</strong></div><div class="cart-summary-line"><span>Стоимость расхода продуктов</span><strong>${money(data.summary.used_cost)}</strong></div><div class="cart-summary-line cart-summary-total"><span>На кассе за упаковки</span><strong>${money(data.summary.checkout_cost)}</strong></div><div class="cart-summary-line"><span>Недельный бюджет</span><strong>${money(data.summary.budget)}</strong></div><div class="cart-summary-line"><span>Остаток бюджета</span><strong>${data.summary.budget_remaining==null?'—':money(data.summary.budget_remaining)}</strong></div>${data.summary.unknown_prices?`<div class="callout">${data.summary.unknown_prices} товар(а) без цены. Добавьте цены в каталоге, чтобы получить полный итог.</div>`:''}${budgetNotice(data.summary)}<p>Сумма на кассе учитывает целые упаковки. Остатки после приготовления останутся в домашних запасах.</p></aside></div>`:emptyState('Корзина пока пустая','Сначала добавьте блюда в меню. Мы объединим одинаковые ингредиенты и вычтем домашние запасы.','view-menu','Перейти к меню')}`;
 }
 function renderSettings() {
   const s = data.settings;
@@ -1451,6 +1570,7 @@ function renderSettings() {
   const equipment = Object.entries(equipNames).map(([v,n])=>`<label class="check-option"><input type="checkbox" name="equipment" value="${v}" ${s.equipment.includes(v)?'checked':''}>${n}</label>`).join('');
   const meals = Object.entries(mealNames).map(([v,n])=>`<label class="check-option"><input type="checkbox" name="meals" value="${v}" ${s.meals.includes(v)?'checked':''}>${n}</label>`).join('');
   return `${pageHead('Настройки','Параметры, которые генератор учитывает при составлении недельного меню.')}
+    ${budgetNotice(data.summary)}
     <form id="settings-form" class="settings-layout">
       <div>
         <section class="panel settings-section"><h2>Ваш план</h2><p>Бюджет и размер семьи — основа расчёта.</p><div class="form-grid"><label class="field"><span>Бюджет на неделю, BYN</span><input type="number" min="0" step="0.01" name="budget" value="${s.budget}" required></label><label class="field"><span>Количество человек</span><input type="number" min="1" max="30" name="people" value="${s.people}" required></label><label class="field"><span>Область</span><select name="region">${['Брестская область','Витебская область','Гомельская область','Гродненская область','Минская область','Могилёвская область','г. Минск'].map(r=>`<option ${r===s.region?'selected':''}>${r}</option>`).join('')}</select></label><label class="field"><span>Город / населённый пункт</span><input name="city" value="${esc(s.city)}" placeholder="Например, Минск"></label></div></section>
@@ -1473,7 +1593,9 @@ const APPEARANCE_DEFAULTS = {
   density: 'comfortable',
   fontSize: 'normal',
   corners: 'rounded',
-  motion: 'normal'
+  motion: 'normal',
+  season: 'auto',
+  springStyle: 'sakura'
 };
 const ACCENT_PRESETS = [
   {name:'Лесной', value:'#39684f'},
@@ -1507,6 +1629,7 @@ function applyAppearance() {
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) themeMeta.setAttribute('content', themeColor);
   document.documentElement.style.colorScheme = resolvedTheme;
+  if (typeof syncSeasonalEffects === 'function') syncSeasonalEffects();
 }
 function updateAppearance(key, value, notify=true) {
   const a = getAppearance();
@@ -1558,6 +1681,26 @@ function renderPersonalization() {
             <label class="field"><span>Анимации</span><select data-appearance-key="motion"><option value="normal" ${a.motion==='normal'?'selected':''}>Включены</option><option value="reduced" ${a.motion==='reduced'?'selected':''}>Уменьшены</option></select><small>Уменьшение анимаций подходит тем, кто предпочитает спокойный интерфейс.</small></label>
           </div>
         </section>
+        <section class="panel settings-section appearance-panel seasonal-settings-panel">
+          <div class="appearance-section-heading"><span class="appearance-section-icon">✧</span><div><h2>Сезонные частицы</h2><p>Эффекты меняются по календарю компьютера. Частицы падают по экрану, собираются на кнопках и осыпаются при нажатии.</p></div></div>
+          <div class="form-grid appearance-options-grid">
+            <label class="field"><span>Сезонный режим</span><select data-appearance-key="season">
+              <option value="auto" ${a.season==='auto'?'selected':''}>Автоматически по месяцу</option>
+              <option value="winter" ${a.season==='winter'?'selected':''}>Зима — снежинки</option>
+              <option value="spring" ${a.season==='spring'?'selected':''}>Весна — цветы и лепестки</option>
+              <option value="summer" ${a.season==='summer'?'selected':''}>Лето — зелёные листья</option>
+              <option value="autumn" ${a.season==='autumn'?'selected':''}>Осень — разноцветные листья</option>
+              <option value="off" ${a.season==='off'?'selected':''}>Выключить эффекты</option>
+            </select><small>Автоматически: зима — декабрь–февраль, весна — март–май, лето — июнь–август, осень — сентябрь–ноябрь.</small></label>
+            <label class="field"><span>Весенние цветы и лепестки</span><select data-appearance-key="springStyle">
+              <option value="sakura" ${a.springStyle==='sakura'?'selected':''}>Сакура — розовые цветы</option>
+              <option value="apple" ${a.springStyle==='apple'?'selected':''}>Яблоневый цвет — бело-розовые</option>
+              <option value="magnolia" ${a.springStyle==='magnolia'?'selected':''}>Магнолия — крупные лепестки</option>
+              <option value="petals" ${a.springStyle==='petals'?'selected':''}>Только розовые лепестки</option>
+            </select><small>Выберите, какие цветы и лепестки будут появляться весной.</small></label>
+          </div>
+          <div class="seasonal-settings-status" id="seasonal-status">${seasonStatusText()}</div>
+        </section>
         <div class="appearance-reset-row"><button type="button" class="button button-quiet" data-reset-appearance>Сбросить оформление</button><span>Настройки сохраняются автоматически.</span></div>
       </div>
       <aside class="panel appearance-preview-panel">
@@ -1574,7 +1717,7 @@ function renderPersonalization() {
 }
 
 function renderPageAfterChange() { render(); }
-function showDialog(id) { const d = document.getElementById(id); if (d && !d.open) d.showModal(); }
+function showDialog(id) { const d = document.getElementById(id); if (d && !d.open) d.showModal(); refreshSeasonalTargets(); }
 function closeDialog(id) { const d = document.getElementById(id); if (d?.open) d.close(); }
 function productOptions(selected='') { return `<option value="">Выберите продукт…</option>${data.products.map(p=>`<option value="${p.id}" ${String(selected)===String(p.id)?'selected':''}>${esc(p.name)} (${unitLabel(p.base_unit)})</option>`).join('')}`; }
 function addIngredientRow(ingredient=null) {
@@ -1814,6 +1957,174 @@ window.addEventListener('keydown', event => { if (event.key === 'Escape') setSid
 window.addEventListener('resize', () => { if (window.innerWidth > 850) setSidebarOpen(false); });
 if (window.matchMedia) { const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)'); systemThemeQuery.addEventListener?.('change', () => { if (getAppearance().theme === 'system') applyAppearance(); }); }
 
+
+
+// Seasonal decoration uses the computer's local date/time. No network or external assets are required.
+let seasonalParticleTimer = null;
+let seasonalClockTimer = null;
+let seasonalDateKey = '';
+let seasonalVisualKey = '';
+const SEASON_NAMES = {winter:'зима', spring:'весна', summer:'лето', autumn:'осень', off:'выключено'};
+const SPRING_PARTICLES = {
+  sakura: {flowers:['🌸','🌸','❀'], petals:['❀','✿','·'], colors:['#f3a5bd','#f7bfd0','#ffe2eb','#fff0f4']},
+  apple: {flowers:['✿','❀','✿'], petals:['❀','·','✿'], colors:['#f4b4c5','#f8d7e2','#fff0f3','#eeb1b9']},
+  magnolia: {flowers:['✾','❁','✾'], petals:['❁','❀','·'], colors:['#edb0c5','#f7cedb','#fff0f6','#e8a9bb']},
+  petals: {flowers:[], petals:['❀','❁','✿','·'], colors:['#ed9fba','#f4b5c9','#facfdd','#fff0f4']}
+};
+function autoSeasonForDate(date=new Date()) {
+  const month = date.getMonth();
+  if ([11,0,1].includes(month)) return 'winter';
+  if ([2,3,4].includes(month)) return 'spring';
+  if ([5,6,7].includes(month)) return 'summer';
+  return 'autumn';
+}
+function activeSeason() {
+  const a = getAppearance();
+  return a.season === 'auto' ? autoSeasonForDate(new Date()) : (a.season || 'auto');
+}
+function seasonStatusText() {
+  const now = new Date();
+  const a = getAppearance();
+  const active = activeSeason();
+  const dateText = now.toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
+  const timeText = now.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+  const modeText = a.season === 'auto' ? 'автоматически по календарю устройства' : (a.season === 'off' ? 'эффекты выключены' : 'сезон выбран вручную');
+  const flowerText = ({sakura:'сакура',apple:'яблоневый цвет',magnolia:'магнолия',petals:'лепестки'})[a.springStyle] || 'сакура';
+  return `По времени компьютера: ${dateText}, ${timeText}. Сейчас — ${SEASON_NAMES[active] || 'сезон не выбран'}; режим: ${modeText}. Весной: ${flowerText}.`;
+}
+function updateSeasonalStatus() {
+  const status = document.getElementById('seasonal-status');
+  if (status) status.textContent = seasonStatusText();
+}
+function seasonalVisual(season) {
+  const a = getAppearance();
+  if (season === 'winter') {
+    const glyphs = ['❄','❅','❆','✧'];
+    return {glyph:glyphs[Math.floor(Math.random()*glyphs.length)], color:['#d9edff','#eef8ff','#b9d8f4'][Math.floor(Math.random()*3)], size:14+Math.random()*11};
+  }
+  if (season === 'spring') {
+    const set = SPRING_PARTICLES[a.springStyle] || SPRING_PARTICLES.sakura;
+    const useFlower = set.flowers.length && Math.random() < .38;
+    const pool = useFlower ? set.flowers : set.petals;
+    return {glyph:pool[Math.floor(Math.random()*pool.length)], color:set.colors[Math.floor(Math.random()*set.colors.length)], size:useFlower?17+Math.random()*8:12+Math.random()*9};
+  }
+  if (season === 'summer') {
+    const glyphs = ['🍃','🍃','❧','❦'];
+    return {glyph:glyphs[Math.floor(Math.random()*glyphs.length)], color:['#72a96d','#8bc17b','#4f985e'][Math.floor(Math.random()*3)], size:16+Math.random()*9};
+  }
+  const glyphs = ['🍂','🍁','🍃','🍂','❧'];
+  return {glyph:glyphs[Math.floor(Math.random()*glyphs.length)], color:['#d97735','#c94f35','#e0a13e','#a85a37','#b77a34'][Math.floor(Math.random()*5)], size:16+Math.random()*10};
+}
+function refreshSeasonalTargets() {
+  const selector = '.sidebar .nav-item, .button, .slot-action, .inline-link, .small-action, .icon-button, .favorite-button, .appearance-choice, .meal-recipe-button';
+  document.querySelectorAll(selector).forEach(host => host.classList.add('seasonal-host'));
+}
+function visibleSeasonalTargets() {
+  refreshSeasonalTargets();
+  return [...document.querySelectorAll('.seasonal-host')].filter(el => {
+    const r = el.getBoundingClientRect();
+    return r.width > 18 && r.height > 16 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth && el.querySelectorAll(':scope > .seasonal-collected').length < 4;
+  });
+}
+function spawnSeasonalParticle() {
+  const a = getAppearance();
+  const season = activeSeason();
+  if (season === 'off' || a.motion === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+  const layer = document.getElementById('seasonal-layer');
+  if (!layer || layer.childElementCount > 22) return;
+  const visual = seasonalVisual(season);
+  const particle = document.createElement('span');
+  particle.className = 'seasonal-falling';
+  particle.textContent = visual.glyph;
+  particle.style.color = visual.color;
+  particle.style.fontSize = `${visual.size}px`;
+  const startX = Math.random() * Math.max(50, window.innerWidth - 30);
+  const targets = Math.random() < .58 ? visibleSeasonalTargets() : [];
+  const target = targets.length ? targets[Math.floor(Math.random()*targets.length)] : null;
+  let endX = startX + (Math.random()-.5)*190;
+  let endY = window.innerHeight + 45;
+  let duration = 6.5 + Math.random()*4.5;
+  if (target) {
+    const r = target.getBoundingClientRect();
+    endX = r.left + r.width*(.18+Math.random()*.64);
+    endY = r.top + r.height*(.28+Math.random()*.44);
+    duration = 3.3 + Math.random()*2.5;
+  }
+  particle.style.left = `${startX}px`;
+  particle.style.top = '-35px';
+  particle.style.setProperty('--fall-x', `${endX-startX}px`);
+  particle.style.setProperty('--fall-y', `${endY+35}px`);
+  particle.style.setProperty('--fall-rotation', `${180+Math.random()*540}deg`);
+  particle.style.setProperty('--fall-duration', `${duration}s`);
+  layer.appendChild(particle);
+  particle.addEventListener('animationend', () => {
+    if (target && target.isConnected && target.querySelectorAll(':scope > .seasonal-collected').length < 4 && activeSeason() !== 'off') {
+      const w = Math.max(12,target.clientWidth);
+      particle.className = 'seasonal-collected';
+      particle.style.position = 'absolute';
+      particle.style.left = `${Math.max(3,Math.min(w-12, endX-target.getBoundingClientRect().left-5))}px`;
+      particle.style.top = `${Math.max(-5,Math.min(Math.max(0,target.clientHeight-12), endY-target.getBoundingClientRect().top-6))}px`;
+      particle.style.fontSize = `${Math.max(11,visual.size*.78)}px`;
+      particle.style.setProperty('--rest-rotation', `${(Math.random()-.5)*70}deg`);
+      target.appendChild(particle);
+    } else {
+      particle.remove();
+    }
+  }, {once:true});
+}
+function scatterSeasonalParticles(host) {
+  if (!host) return;
+  const layer = document.getElementById('seasonal-layer');
+  if (!layer) return;
+  const pieces = [...host.querySelectorAll(':scope > .seasonal-collected')];
+  pieces.forEach(piece => {
+    const rect = piece.getBoundingClientRect();
+    piece.className = 'seasonal-scattering';
+    piece.style.position = 'fixed';
+    piece.style.left = `${rect.left}px`;
+    piece.style.top = `${rect.top}px`;
+    piece.style.fontSize = `${Math.max(11,rect.height)}px`;
+    piece.style.setProperty('--scatter-x', `${(Math.random()-.5)*100}px`);
+    piece.style.setProperty('--scatter-y', `${18+Math.random()*88}px`);
+    piece.style.setProperty('--scatter-rotation', `${(Math.random()-.5)*660}deg`);
+    layer.appendChild(piece);
+    piece.addEventListener('animationend', () => piece.remove(), {once:true});
+    window.setTimeout(() => piece.remove(), 750);
+  });
+}
+function syncSeasonalEffects() {
+  const layer = document.getElementById('seasonal-layer');
+  if (!layer) return;
+  const season = activeSeason();
+  const a = getAppearance();
+  const reduced = a.motion === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const visualKey = `${season}:${season === 'spring' ? a.springStyle : ''}`;
+  if (seasonalVisualKey && visualKey !== seasonalVisualKey) {
+    document.querySelectorAll('.seasonal-collected, .seasonal-falling, .seasonal-scattering').forEach(p => p.remove());
+  }
+  seasonalVisualKey = visualKey;
+  document.body.dataset.season = season;
+  const enabled = season !== 'off' && !reduced;
+  layer.hidden = !enabled;
+  if (!enabled) {
+    if (seasonalParticleTimer) window.clearInterval(seasonalParticleTimer);
+    seasonalParticleTimer = null;
+    document.querySelectorAll('.seasonal-collected, .seasonal-falling, .seasonal-scattering').forEach(p => p.remove());
+  } else if (!seasonalParticleTimer) {
+    seasonalParticleTimer = window.setInterval(spawnSeasonalParticle, 1050);
+    window.setTimeout(spawnSeasonalParticle, 450);
+  }
+  updateSeasonalStatus();
+}
+function scatterForEvent(event) {
+  const host = event.target?.closest?.('.seasonal-host');
+  if (host) scatterSeasonalParticles(host);
+}
+document.addEventListener('pointerdown', scatterForEvent, true);
+// Also scatter when a button is activated from the keyboard (Enter/Space).
+document.addEventListener('click', scatterForEvent, true);
+
+
 // Progressive Web App: install on supported browsers and keep the app shell available offline.
 let deferredInstallPrompt = null;
 const installButton = $('#install-app');
@@ -1890,18 +2201,16 @@ $('#product-image-file').addEventListener('change',async event=>{const file=even
 
 if (!localState.appearance) { localState.appearance = {...APPEARANCE_DEFAULTS}; persistLocalState(); }
 applyAppearance();
+seasonalDateKey = `${new Date().getFullYear()}-${new Date().getMonth()}-${new Date().getDate()}`;
+seasonalClockTimer = window.setInterval(() => {
+  const now = new Date();
+  const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  updateSeasonalStatus();
+  if (key !== seasonalDateKey) { seasonalDateKey = key; syncSeasonalEffects(); }
+}, 60000);
 (async()=>{try{data=await api('/api/bootstrap');render();}catch(e){$('#app-content').innerHTML=`<div class="panel panel-pad"><h2>Не удалось открыть данные</h2><p>${esc(e.message)}</p><p>Проверьте, разрешено ли этому браузеру хранить данные сайта. Резервную копию можно восстановить в настройках.</p></div>`;}})();
 
 </script>
 
-<script>
-// Register the service worker when hosted on HTTPS (GitHub Pages/Firebase Hosting).
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .catch(error => console.warn('Не удалось зарегистрировать офлайн-режим:', error));
-  });
-}
-</script>
 </body>
 </html>

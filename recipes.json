@@ -1,0 +1,520 @@
+{
+  "format": "list-recipes",
+  "version": 1,
+  "description": "Библиотека рецептов приложения «Лист». Количество ингредиентов задаётся в базовых единицах: g, ml или шт.",
+  "recipes": [
+    {
+      "id": 5,
+      "name": "Картофельная запеканка с фаршем",
+      "description": "Удобно приготовить сразу на несколько порций.",
+      "meal_type": "dinner",
+      "servings": 2,
+      "prep_time": 15,
+      "cook_time": 35,
+      "equipment": [
+        "oven",
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Картофель",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "product_name": "Фарш",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "product_name": "Лук",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "product_name": "Сметана",
+          "quantity": 80,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Отварите картофель и приготовьте пюре.",
+        "Обжарьте фарш с луком.",
+        "Выложите слоями в форму, добавьте сметану и запекайте 20 минут."
+      ],
+      "allergens": [
+        "Молоко"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 9,
+      "name": "Куриный суп с картофелем",
+      "description": "Домашний суп на обед.",
+      "meal_type": "lunch",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 30,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Куриное филе",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "product_name": "Картофель",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "product_name": "Морковь",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "product_name": "Лук",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Нарежьте курицу и поставьте вариться.",
+        "Добавьте нарезанный картофель.",
+        "Добавьте морковь и лук, варите до готовности."
+      ],
+      "allergens": [],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 6,
+      "name": "Макароны с курицей и сыром",
+      "description": "Сытный ужин из доступных продуктов.",
+      "meal_type": "dinner",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 20,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Макароны",
+          "quantity": 180,
+          "unit": "g"
+        },
+        {
+          "product_name": "Куриное филе",
+          "quantity": 220,
+          "unit": "g"
+        },
+        {
+          "product_name": "Сыр",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "product_name": "Сметана",
+          "quantity": 60,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Отварите макароны до готовности.",
+        "Обжарьте кусочки курицы.",
+        "Смешайте с макаронами, сметаной и тёртым сыром."
+      ],
+      "allergens": [
+        "Молоко"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 7,
+      "name": "Овощной салат с яйцом",
+      "description": "Свежий салат как лёгкий обед или гарнир.",
+      "meal_type": "lunch",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 10,
+      "equipment": [],
+      "ingredients": [
+        {
+          "product_name": "Помидоры",
+          "quantity": 160,
+          "unit": "g"
+        },
+        {
+          "product_name": "Огурцы",
+          "quantity": 160,
+          "unit": "g"
+        },
+        {
+          "product_name": "Яйца",
+          "quantity": 2,
+          "unit": "шт"
+        },
+        {
+          "product_name": "Растительное масло",
+          "quantity": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Сварите яйца вкрутую.",
+        "Нарежьте овощи и яйца.",
+        "Заправьте маслом и перемешайте."
+      ],
+      "allergens": [
+        "Яйца"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 1,
+      "name": "Овсяная каша с бананом",
+      "description": "Тёплый завтрак на каждый день.",
+      "meal_type": "breakfast",
+      "servings": 2,
+      "prep_time": 5,
+      "cook_time": 10,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Овсяные хлопья",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "product_name": "Молоко",
+          "quantity": 300,
+          "unit": "ml"
+        },
+        {
+          "product_name": "Бананы",
+          "quantity": 160,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Влейте молоко в кастрюлю и нагрейте.",
+        "Добавьте овсяные хлопья и варите 5–7 минут.",
+        "Нарежьте банан и добавьте перед подачей."
+      ],
+      "allergens": [],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 8,
+      "name": "Оладьи",
+      "description": "Простые домашние оладьи.",
+      "meal_type": "breakfast",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 15,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Молоко",
+          "quantity": 200,
+          "unit": "ml"
+        },
+        {
+          "product_name": "Мука",
+          "quantity": 140,
+          "unit": "g"
+        },
+        {
+          "product_name": "Яйца",
+          "quantity": 1,
+          "unit": "шт"
+        },
+        {
+          "product_name": "Сметана",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Смешайте молоко, яйцо и муку.",
+        "Оставьте тесто на 5 минут.",
+        "Жарьте небольшие оладьи с двух сторон."
+      ],
+      "allergens": [
+        "Молоко",
+        "Яйца"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 3,
+      "name": "Омлет с помидорами",
+      "description": "Быстрый сытный омлет.",
+      "meal_type": "breakfast",
+      "servings": 2,
+      "prep_time": 5,
+      "cook_time": 10,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Яйца",
+          "quantity": 4,
+          "unit": "шт"
+        },
+        {
+          "product_name": "Молоко",
+          "quantity": 80,
+          "unit": "ml"
+        },
+        {
+          "product_name": "Помидоры",
+          "quantity": 120,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Взбейте яйца с молоком.",
+        "Нарежьте помидоры и выложите на сковороду.",
+        "Залейте яйцами и готовьте под крышкой."
+      ],
+      "allergens": [
+        "Яйца",
+        "Молоко"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 4,
+      "name": "Рис с курицей и овощами",
+      "description": "Полноценный обед в одной сковороде.",
+      "meal_type": "lunch",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 25,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Куриное филе",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "product_name": "Рис",
+          "quantity": 160,
+          "unit": "g"
+        },
+        {
+          "product_name": "Морковь",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "product_name": "Лук",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "product_name": "Растительное масло",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Нарежьте курицу и овощи.",
+        "Обжарьте лук, морковь и курицу.",
+        "Добавьте рис и воду, готовьте под крышкой до мягкости."
+      ],
+      "allergens": [],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 12,
+      "name": "Рисовая каша с яблоком",
+      "description": "Нежная каша с кусочками яблока.",
+      "meal_type": "breakfast",
+      "servings": 2,
+      "prep_time": 5,
+      "cook_time": 20,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Рис",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "product_name": "Молоко",
+          "quantity": 250,
+          "unit": "ml"
+        },
+        {
+          "product_name": "Яблоки",
+          "quantity": 120,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Промойте рис.",
+        "Варите рис в молоке на слабом огне.",
+        "Добавьте нарезанное яблоко и доведите до готовности."
+      ],
+      "allergens": [
+        "Молоко"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 2,
+      "name": "Сырники",
+      "description": "Нежные сырники из творога с хрустящей корочкой.",
+      "meal_type": "breakfast",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 15,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Творог",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "product_name": "Яйца",
+          "quantity": 1,
+          "unit": "шт"
+        },
+        {
+          "product_name": "Мука",
+          "quantity": 35,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Разомните творог и смешайте с яйцом.",
+        "Добавьте муку, сформируйте небольшие сырники.",
+        "Обжарьте на небольшом количестве масла до золотистой корочки."
+      ],
+      "allergens": [
+        "Молоко",
+        "Яйца"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 11,
+      "name": "Творожная запеканка",
+      "description": "Мягкая запеканка для завтрака или десерта.",
+      "meal_type": "breakfast",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 30,
+      "equipment": [
+        "oven"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Творог",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "product_name": "Яйца",
+          "quantity": 1,
+          "unit": "шт"
+        },
+        {
+          "product_name": "Мука",
+          "quantity": 25,
+          "unit": "g"
+        },
+        {
+          "product_name": "Сметана",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Смешайте творог, яйцо и муку.",
+        "Переложите массу в форму и смажьте сметаной.",
+        "Запекайте до румяной корочки."
+      ],
+      "allergens": [
+        "Молоко",
+        "Яйца"
+      ],
+      "image_url": "",
+      "favorite": false
+    },
+    {
+      "id": 10,
+      "name": "Тушёная капуста с картофелем",
+      "description": "Простой овощной ужин.",
+      "meal_type": "dinner",
+      "servings": 2,
+      "prep_time": 10,
+      "cook_time": 30,
+      "equipment": [
+        "stove"
+      ],
+      "ingredients": [
+        {
+          "product_name": "Капуста",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "product_name": "Картофель",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "product_name": "Морковь",
+          "quantity": 70,
+          "unit": "g"
+        },
+        {
+          "product_name": "Лук",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "product_name": "Растительное масло",
+          "quantity": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Нашинкуйте капусту и нарежьте овощи.",
+        "Слегка обжарьте лук и морковь.",
+        "Добавьте картофель и капусту, тушите до мягкости."
+      ],
+      "allergens": [],
+      "image_url": "",
+      "favorite": false
+    }
+  ]
+}

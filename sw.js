@@ -1,4 +1,4 @@
-const CACHE_NAME = 'list-meal-planner-pwa-v6';
+const CACHE_NAME = 'list-meal-planner-pwa-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,6 +30,23 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith('/recipes.json')) {
+    event.respondWith((async () => {
+      const cacheKey = new Request(url.href, {method: 'GET'});
+      try {
+        const response = await fetch(url.href, {cache: 'no-store'});
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(cacheKey, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return (await caches.match(cacheKey)) || Response.error();
+      }
+    })());
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

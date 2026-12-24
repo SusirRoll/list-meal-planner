@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Лист">
   <meta name="application-name" content="Лист">
   <meta name="theme-color" content="#f6f7f2">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <meta name="description" content="Планируйте меню на неделю, учитывайте запасы и считайте стоимость покупок.">
   <title>Лист — планировщик питания</title>
 <style>
@@ -170,6 +172,25 @@ h1 { font-family: var(--display); font-size: clamp(26px, 3vw, 34px); letter-spac
 .searchbox svg { position: absolute; width: 16px; height: 16px; top: 50%; transform: translateY(-50%); left: 12px; stroke: #97a298; fill: none; stroke-width: 1.7; pointer-events: none; }
 .searchbox input { width: 100%; height: 41px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 0 12px 0 38px; font-size: 12px; color: var(--ink); }
 .filter-select { height: 41px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: #fff; color: #5e6d62; font-size: 11px; }
+
+.recipe-library-tools { margin: 0 0 15px; padding: 15px 17px; }
+.recipe-library-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:11px; }
+.recipe-library-head h2 { margin:0 0 4px; font-size:14px; }
+.recipe-library-head p { margin:0; color:var(--muted); font-size:10px; line-height:1.55; }
+.recipe-library-source { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+.recipe-library-source input, .recipe-library-actions select { min-width:0; width:100%; min-height:38px; padding:8px 11px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font:inherit; font-size:11px; }
+.recipe-library-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:9px; }
+.recipe-library-actions select { width:auto; min-width:185px; }
+.recipe-library-help { margin-top:9px; color:var(--muted); font-size:10px; line-height:1.5; }
+@media (max-width:620px) {
+  .recipe-library-source { grid-template-columns:1fr; }
+  .recipe-library-source .button { width:100%; }
+  .recipe-library-actions { align-items:stretch; }
+  .recipe-library-actions select, .recipe-library-actions .button { flex:1 1 100%; width:100%; }
+}
+body[data-theme="dark"] .recipe-library-source input,
+body[data-theme="dark"] .recipe-library-actions select { background:var(--surface-soft); color:var(--ink); border-color:var(--line); }
+
 .recipe-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
 .recipe-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .18s, box-shadow .18s; }
 .recipe-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
@@ -1018,20 +1039,7 @@ body[data-theme="dark"] .budget-overrun {
   82% { opacity:.88; }
   100% { transform:translate3d(var(--fall-x,50px),var(--fall-y,100vh),0) rotate(var(--fall-rotation,300deg)); opacity:.82; }
 }
-.seasonal-host { position:relative; overflow:visible !important; isolation:isolate; }
-.seasonal-collected {
-  position:absolute; z-index:5; display:block; pointer-events:none; user-select:none;
-  line-height:1; white-space:nowrap; opacity:.96; transform:rotate(var(--rest-rotation,0deg));
-  filter:drop-shadow(0 1px 1px rgba(20,30,22,.14));
-}
-.seasonal-scattering {
-  position:fixed !important; z-index:82; display:block; pointer-events:none; user-select:none;
-  line-height:1; white-space:nowrap;
-  animation:list-seasonal-scatter .62s cubic-bezier(.16,.76,.35,1) forwards;
-}
-@keyframes list-seasonal-scatter {
-  0% { opacity:1; transform:translate3d(0,0,0) rotate(0deg) scale(1); }
-  100% { opacity:0; transform:translate3d(var(--scatter-x,30px),var(--scatter-y,-45px),0) rotate(var(--scatter-rotation,220deg)) scale(.55); }
+100% { opacity:0; transform:translate3d(var(--scatter-x,30px),var(--scatter-y,-45px),0) rotate(var(--scatter-rotation,220deg)) scale(.55); }
 }
 .seasonal-settings-status {
   margin-top:13px; padding:11px 13px; border:1px solid var(--accent-line,var(--line));
@@ -1044,7 +1052,7 @@ body[data-theme="dark"] .budget-overrun {
 }
 @media (prefers-reduced-motion: reduce) {
   .plate, .plate-inner, .hero-spark, .brand-mark, .brand-mark svg { animation:none !important; }
-  .seasonal-falling, .seasonal-scattering { animation:none !important; display:none !important; }
+  .seasonal-falling { animation:none !important; display:none !important; }
 }
 body[data-motion="reduced"] .plate,
 body[data-motion="reduced"] .plate-inner,
@@ -1453,7 +1461,6 @@ function render() {
   $$('.nav-item[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===activeView));
   const views = { dashboard:renderDashboard, menu:renderMenu, recipes:renderRecipes, cart:renderCart, pantry:renderPantry, products:renderProducts, personalization:renderPersonalization, settings:renderSettings };
   $('#app-content').innerHTML = (views[activeView] || renderDashboard)();
-  refreshSeasonalTargets();
   updateSeasonalStatus();
 }
 function pageHead(title, description, actions='') {
@@ -1539,7 +1546,14 @@ function renderRecipes() {
     <div class="recipe-cover">${r.image_url?`<img src="${esc(r.image_url)}" alt="${esc(r.name)}" loading="lazy">`:`<div class="recipe-cover-placeholder">${icon('utensils')}</div>`}<span class="meal-tag">${mealNames[r.meal_type]}</span><button class="favorite-button ${r.favorite?'active':''}" data-action="favorite" data-id="${r.id}" aria-label="${r.favorite?'Убрать из избранного':'В избранное'}">${icon('heart')}</button></div>
     <div class="recipe-card-body"><h3>${esc(r.name)}</h3><p>${esc(r.description || 'Описание пока не добавлено.')}</p><div class="recipe-price-line"><span class="recipe-cost-badge ${r.estimated_cost==null?'unknown':''}">${r.estimated_cost==null?'Цена неизвестна':money(r.estimated_cost)}</span><span class="muted-text" style="font-size:9px">за ${r.servings} порц.</span></div><div class="recipe-card-meta"><span>${icon('clock')}${r.prep_time+r.cook_time} мин</span><span>${icon('utensils')}${r.servings} порц.</span></div><div class="card-actions"><button class="button button-secondary button-small" data-action="edit-recipe" data-id="${r.id}">${icon('edit')} Изменить</button><button class="button button-quiet button-small" data-action="delete-recipe" data-id="${r.id}">${icon('trash')}</button></div></div>
   </article>`).join('');
+  const tools = `<section class="panel recipe-library-tools">
+    <div class="recipe-library-head"><div><h2>Файл рецептов</h2><p>Загрузите JSON с GitHub или с компьютера, редактируйте рецепты здесь и экспортируйте обновлённый файл.</p></div><span class="status-pill muted">${data.recipes.length} шт.</span></div>
+    <div class="recipe-library-source"><input id="recipe-source-url" type="text" value="${esc(localState.recipeSourceUrl||'./recipes.json')}" placeholder="https://raw.githubusercontent.com/логин/репозиторий/main/recipes.json" aria-label="Ссылка на JSON-файл рецептов"><button type="button" class="button button-secondary button-small" data-action="load-recipes-github">Загрузить из GitHub</button></div>
+    <div class="recipe-library-actions"><select id="recipe-import-mode" aria-label="Режим импорта"><option value="merge">Объединить и обновить по названию</option><option value="replace">Заменить всю коллекцию</option></select><button type="button" class="button button-quiet button-small" data-action="import-recipes">Импортировать JSON</button><button type="button" class="button button-primary button-small" data-action="export-recipes">Экспортировать файл рецептов</button><input id="recipe-json-file" type="file" accept="application/json,.json" hidden></div>
+    <div class="recipe-library-help">GitHub-файл загружается только для чтения. После редактирования нажмите «Экспортировать файл рецептов», затем замените JSON в репозитории на скачанный файл. Firebase для этого не нужен.</div>
+  </section>`;
   return `${pageHead('Мои рецепты','Коллекция блюд с ингредиентами, временем приготовления и нужной техникой.',button('Новый рецепт','new-recipe','button-primary','plus'))}
+    ${tools}
     <div class="toolbar"><div class="searchbox">${icon('search')}<input id="recipe-search" type="search" placeholder="Найти блюдо…"></div><select class="filter-select" id="recipe-filter"><option value="all">Все приёмы пищи</option><option value="breakfast">Завтраки</option><option value="lunch">Обеды</option><option value="dinner">Ужины</option></select><span class="muted-text" style="font-size:10px">${data.recipes.length} рецептов</span></div>
     <div class="recipe-grid" id="recipe-grid">${cards || emptyState('Добавьте первый рецепт','Создайте свою базу блюд и собирайте меню из любимых рецептов.','new-recipe','Создать рецепт')}</div>`;
 }
@@ -1717,7 +1731,7 @@ function renderPersonalization() {
 }
 
 function renderPageAfterChange() { render(); }
-function showDialog(id) { const d = document.getElementById(id); if (d && !d.open) d.showModal(); refreshSeasonalTargets(); }
+function showDialog(id) { const d = document.getElementById(id); if (d && !d.open) d.showModal(); }
 function closeDialog(id) { const d = document.getElementById(id); if (d?.open) d.close(); }
 function productOptions(selected='') { return `<option value="">Выберите продукт…</option>${data.products.map(p=>`<option value="${p.id}" ${String(selected)===String(p.id)?'selected':''}>${esc(p.name)} (${unitLabel(p.base_unit)})</option>`).join('')}`; }
 function addIngredientRow(ingredient=null) {
@@ -1877,8 +1891,156 @@ async function setMeal(day,meal,recipeId,servings=null,locked=false) {
   try {await api('/api/plan/meal',{method:'POST',body:{day_index:day,meal_type:meal,recipe_id:Number(recipeId),servings:servings||data.settings.people,locked}});closeDialog('choose-recipe-dialog');await refresh('Меню обновлено');}
   catch(e){toast(e.message);}
 }
+function normalizedRecipeKey(value) {
+  return String(value || '').trim().toLocaleLowerCase('ru').replace(/\s+/g,' ');
+}
+function recipeFileObject() {
+  return {
+    format: 'list-recipes', version: 1, exported_at: new Date().toISOString(),
+    recipes: localState.recipes.map(r => ({
+      id: r.source_id ?? r.id,
+      name: r.name, description: r.description || '', meal_type: r.meal_type,
+      servings: Number(r.servings || 2), prep_time: Number(r.prep_time || 0), cook_time: Number(r.cook_time || 0),
+      equipment: Array.isArray(r.equipment) ? r.equipment : [],
+      ingredients: (r.ingredients || []).map(ing => {
+        const product = localState.products.find(p => Number(p.id) === Number(ing.product_id));
+        return { product_name: product?.name || ing.name || 'Неизвестный продукт', quantity: Number(ing.quantity), unit: ing.unit || product?.base_unit || 'g' };
+      }),
+      steps: Array.isArray(r.steps) ? r.steps : [], allergens: Array.isArray(r.allergens) ? r.allergens : [],
+      image_url: r.image_url || '', favorite: !!r.favorite
+    }))
+  };
+}
+function downloadJsonFile(value, filename) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], {type:'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a'); link.href = url; link.download = filename; link.style.display = 'none';
+  document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+function extractRecipeArray(value) {
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value?.recipes)) return value.recipes;
+  if (Array.isArray(value?.data?.recipes)) return value.data.recipes;
+  if (Array.isArray(value?.library?.recipes)) return value.library.recipes;
+  throw new Error('В JSON не найден массив recipes. Поддерживается массив рецептов или объект {"recipes": [...]} .');
+}
+function importRecipeCollection(payload, mode='merge') {
+  const incoming = extractRecipeArray(payload);
+  if (!incoming.length) throw new Error('Файл рецептов пуст.');
+  const mealMap = {breakfast:'breakfast', lunch:'lunch', dinner:'dinner', 'завтрак':'breakfast', 'обед':'lunch', 'ужин':'dinner'};
+  const prepared = [];
+  const usedNames = new Set();
+  for (const raw of incoming) {
+    if (!raw || typeof raw !== 'object') continue;
+    const name = String(raw.name || raw.title || '').trim();
+    const mealRaw = String(raw.meal_type || raw.meal || '').trim().toLocaleLowerCase('ru');
+    const meal = mealMap[mealRaw];
+    if (!name) throw new Error('У одного из рецептов отсутствует название.');
+    if (!meal) throw new Error(`У рецепта «${name}» неверный тип приёма пищи. Используйте breakfast, lunch или dinner.`);
+    const key = normalizedRecipeKey(name);
+    if (usedNames.has(key)) throw new Error(`В файле несколько рецептов с названием «${name}». Переименуйте дубликаты.`);
+    usedNames.add(key);
+    const rawIngredients = Array.isArray(raw.ingredients) ? raw.ingredients : [];
+    if (!rawIngredients.length) throw new Error(`В рецепте «${name}» нет ингредиентов.`);
+    const ingredients = rawIngredients.map(ing => {
+      const productName = String(ing.product_name || ing.product || ing.name || '').trim();
+      let linkedProduct = productName ? localState.products.find(p => normalizedRecipeKey(p.name) === normalizedRecipeKey(productName)) : null;
+      if (!linkedProduct && ing.product_id != null) {
+        const byId = localState.products.find(p => Number(p.id) === Number(ing.product_id));
+        if (byId && (!productName || normalizedRecipeKey(byId.name) === normalizedRecipeKey(productName))) linkedProduct = byId;
+      }
+      if (!productName && linkedProduct) ing.name = linkedProduct.name;
+      const finalName = productName || linkedProduct?.name;
+      if (!finalName) throw new Error(`В рецепте «${name}» есть ингредиент без названия продукта.`);
+      const amount = Number(ing.quantity ?? ing.amount);
+      if (!(amount > 0) || !Number.isFinite(amount)) throw new Error(`Проверьте количество ингредиента «${finalName}» в рецепте «${name}».`);
+      let info;
+      try { info = unitInfo(ing.unit || ing.base_unit || linkedProduct?.base_unit || 'g'); }
+      catch { throw new Error(`Неизвестная единица измерения «${ing.unit}» у продукта «${finalName}».`); }
+      if (!linkedProduct) {
+        const id = localState.nextProductId++;
+        linkedProduct = {id, name:finalName, category:'Прочее', brand:'', base_unit:info.base, package_qty:1, package_unit:info.unit, price:null, store:localState.settings.selected_store||'', region:localState.settings.region||'', source:'Импорт из рецептов — цену и упаковку нужно заполнить', confirmed:false, updated_at:'', image_url:'', notes:'Добавлен автоматически при импорте рецепта. Укажите реальную упаковку и цену в каталоге.'};
+        localState.products.push(linkedProduct);
+      }
+      if (linkedProduct.base_unit !== info.base) throw new Error(`Размерность продукта «${finalName}» в каталоге не совпадает с единицей рецепта. Проверьте граммы, миллилитры или штуки.`);
+      return {product_id:Number(linkedProduct.id), name:linkedProduct.name, quantity:amount*info.factor, unit:info.base};
+    });
+    prepared.push({
+      source_id: raw.id ?? raw.source_id ?? null,
+      name, description:String(raw.description || ''), meal_type:meal,
+      servings:Math.max(1, Number(raw.servings || 2)), prep_time:Math.max(0, Number(raw.prep_time || 0)), cook_time:Math.max(0, Number(raw.cook_time || 0)),
+      equipment:Array.isArray(raw.equipment)?raw.equipment:[], ingredients,
+      steps:Array.isArray(raw.steps)?raw.steps:(String(raw.steps || '').split('\n').map(x=>x.trim()).filter(Boolean)),
+      allergens:Array.isArray(raw.allergens)?raw.allergens:String(raw.allergens||'').split(',').map(x=>x.trim()).filter(Boolean),
+      image_url:String(raw.image_url || ''), favorite:!!raw.favorite
+    });
+  }
+  if (!prepared.length) throw new Error('В файле нет корректных рецептов.');
+  if (mode === 'replace') {
+    localState.recipes = [];
+    localState.plan = [];
+  }
+  let added = 0, updated = 0;
+  for (const recipe of prepared) {
+    let existing = mode === 'merge' ? localState.recipes.find(r => normalizedRecipeKey(r.name) === normalizedRecipeKey(recipe.name)) : null;
+    if (!existing && mode === 'merge' && recipe.source_id != null) existing = localState.recipes.find(r => String(r.source_id ?? r.id) === String(recipe.source_id));
+    const id = existing ? Number(existing.id) : localState.nextRecipeId++;
+    const merged = {...(existing || {}), ...recipe, id, favorite:recipe.favorite === undefined ? !!existing?.favorite : !!recipe.favorite};
+    localState.recipes = localState.recipes.filter(r => Number(r.id) !== id);
+    localState.recipes.push(merged);
+    if (existing) updated++; else added++;
+  }
+  localState.nextRecipeId = Math.max(Number(localState.nextRecipeId||1), ...localState.recipes.map(r=>Number(r.id)+1));
+  persistLocalState();
+  return {added, updated, count:prepared.length};
+}
+function toRawGitHubUrl(value) {
+  let url;
+  try { url = new URL(String(value || '').trim(), location.href); } catch { throw new Error('Вставьте корректную публичную ссылку на JSON-файл GitHub.'); }
+  if (url.origin === location.origin && /^https?:$/.test(url.protocol)) return url.href;
+  if (url.hostname === 'github.com') {
+    const parts = url.pathname.split('/').filter(Boolean);
+    const blobIndex = parts.indexOf('blob');
+    if (blobIndex < 2 || parts.length <= blobIndex + 1) throw new Error('Нужна ссылка GitHub на файл с сегментом /blob/ или прямая raw-ссылка.');
+    const rawPath = [parts[0], parts[1], ...parts.slice(blobIndex + 1)].join('/');
+    return `https://raw.githubusercontent.com/${rawPath}`;
+  }
+  if (!['raw.githubusercontent.com','gist.githubusercontent.com'].includes(url.hostname)) throw new Error('Для загрузки поддерживаются raw.githubusercontent.com и gist.githubusercontent.com.');
+  return url.href;
+}
+async function loadRecipeJsonText(text, mode='merge') {
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { throw new Error('Файл не является корректным JSON.'); }
+  if (mode === 'replace' && !confirm('Заменить всю коллекцию рецептов? Текущий список рецептов будет удалён, а блюда текущего меню очищены.')) return null;
+  const previousState = clone(localState);
+  let result;
+  try { result = importRecipeCollection(parsed, mode); }
+  catch (error) { localState = previousState; throw error; }
+  await refresh(`Рецепты загружены: ${result.added} добавлено, ${result.updated} обновлено`);
+  return result;
+}
+
 async function actionClick(action, el) {
   const id=Number(el.dataset.id);
+  if (action==='import-recipes') { const input=$('#recipe-json-file'); if (input) input.click(); return; }
+  if (action==='export-recipes') {
+    downloadJsonFile(recipeFileObject(), `list-recipes-${isoToday()}.json`);
+    toast('Файл рецептов экспортирован. Замените им JSON в GitHub, чтобы опубликовать изменения.');
+    return;
+  }
+  if (action==='load-recipes-github') {
+    const input=$('#recipe-source-url');
+    try {
+      const rawUrl=toRawGitHubUrl(input?.value);
+      const response=await fetch(rawUrl, {cache:'no-store', headers:{'Accept':'application/json'}});
+      if (!response.ok) throw new Error(`GitHub ответил ${response.status}. Проверьте, что репозиторий и файл публичные.`);
+      const text=await response.text();
+      const mode=$('#recipe-import-mode')?.value || 'merge';
+      const result=await loadRecipeJsonText(text, mode);
+      if (result) { localState.recipeSourceUrl=input.value.trim(); persistLocalState(); toast(`Готово: ${result.added} добавлено, ${result.updated} обновлено. Исходный файл GitHub не изменён.`); }
+    } catch (e) { toast(e.message || 'Не удалось загрузить рецепты из GitHub.'); }
+    return;
+  }
   if (action==='export-data') {
     const blob=new Blob([JSON.stringify({format:'list-meal-planner-backup',version:1,exported_at:new Date().toISOString(),data:localState},null,2)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`list-backup-${isoToday()}.json`;a.click();URL.revokeObjectURL(a.href);toast('Резервная копия скачана');
@@ -2015,17 +2177,6 @@ function seasonalVisual(season) {
   const glyphs = ['🍂','🍁','🍃','🍂','❧'];
   return {glyph:glyphs[Math.floor(Math.random()*glyphs.length)], color:['#d97735','#c94f35','#e0a13e','#a85a37','#b77a34'][Math.floor(Math.random()*5)], size:16+Math.random()*10};
 }
-function refreshSeasonalTargets() {
-  const selector = '.sidebar .nav-item, .button, .slot-action, .inline-link, .small-action, .icon-button, .favorite-button, .appearance-choice, .meal-recipe-button';
-  document.querySelectorAll(selector).forEach(host => host.classList.add('seasonal-host'));
-}
-function visibleSeasonalTargets() {
-  refreshSeasonalTargets();
-  return [...document.querySelectorAll('.seasonal-host')].filter(el => {
-    const r = el.getBoundingClientRect();
-    return r.width > 18 && r.height > 16 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth && el.querySelectorAll(':scope > .seasonal-collected').length < 4;
-  });
-}
 function spawnSeasonalParticle() {
   const a = getAppearance();
   const season = activeSeason();
@@ -2039,58 +2190,17 @@ function spawnSeasonalParticle() {
   particle.style.color = visual.color;
   particle.style.fontSize = `${visual.size}px`;
   const startX = Math.random() * Math.max(50, window.innerWidth - 30);
-  const targets = Math.random() < .58 ? visibleSeasonalTargets() : [];
-  const target = targets.length ? targets[Math.floor(Math.random()*targets.length)] : null;
-  let endX = startX + (Math.random()-.5)*190;
-  let endY = window.innerHeight + 45;
-  let duration = 6.5 + Math.random()*4.5;
-  if (target) {
-    const r = target.getBoundingClientRect();
-    endX = r.left + r.width*(.18+Math.random()*.64);
-    endY = r.top + r.height*(.28+Math.random()*.44);
-    duration = 3.3 + Math.random()*2.5;
-  }
+  const driftX = (Math.random() - .5) * 220;
+  const duration = 7 + Math.random() * 5;
   particle.style.left = `${startX}px`;
   particle.style.top = '-35px';
-  particle.style.setProperty('--fall-x', `${endX-startX}px`);
-  particle.style.setProperty('--fall-y', `${endY+35}px`);
-  particle.style.setProperty('--fall-rotation', `${180+Math.random()*540}deg`);
+  particle.style.setProperty('--fall-x', `${driftX}px`);
+  particle.style.setProperty('--fall-y', `${window.innerHeight + 80}px`);
+  particle.style.setProperty('--fall-rotation', `${180 + Math.random() * 540}deg`);
   particle.style.setProperty('--fall-duration', `${duration}s`);
   layer.appendChild(particle);
-  particle.addEventListener('animationend', () => {
-    if (target && target.isConnected && target.querySelectorAll(':scope > .seasonal-collected').length < 4 && activeSeason() !== 'off') {
-      const w = Math.max(12,target.clientWidth);
-      particle.className = 'seasonal-collected';
-      particle.style.position = 'absolute';
-      particle.style.left = `${Math.max(3,Math.min(w-12, endX-target.getBoundingClientRect().left-5))}px`;
-      particle.style.top = `${Math.max(-5,Math.min(Math.max(0,target.clientHeight-12), endY-target.getBoundingClientRect().top-6))}px`;
-      particle.style.fontSize = `${Math.max(11,visual.size*.78)}px`;
-      particle.style.setProperty('--rest-rotation', `${(Math.random()-.5)*70}deg`);
-      target.appendChild(particle);
-    } else {
-      particle.remove();
-    }
-  }, {once:true});
-}
-function scatterSeasonalParticles(host) {
-  if (!host) return;
-  const layer = document.getElementById('seasonal-layer');
-  if (!layer) return;
-  const pieces = [...host.querySelectorAll(':scope > .seasonal-collected')];
-  pieces.forEach(piece => {
-    const rect = piece.getBoundingClientRect();
-    piece.className = 'seasonal-scattering';
-    piece.style.position = 'fixed';
-    piece.style.left = `${rect.left}px`;
-    piece.style.top = `${rect.top}px`;
-    piece.style.fontSize = `${Math.max(11,rect.height)}px`;
-    piece.style.setProperty('--scatter-x', `${(Math.random()-.5)*100}px`);
-    piece.style.setProperty('--scatter-y', `${18+Math.random()*88}px`);
-    piece.style.setProperty('--scatter-rotation', `${(Math.random()-.5)*660}deg`);
-    layer.appendChild(piece);
-    piece.addEventListener('animationend', () => piece.remove(), {once:true});
-    window.setTimeout(() => piece.remove(), 750);
-  });
+  particle.addEventListener('animationend', () => particle.remove(), {once:true});
+  window.setTimeout(() => particle.remove(), (duration + .5) * 1000);
 }
 function syncSeasonalEffects() {
   const layer = document.getElementById('seasonal-layer');
@@ -2100,7 +2210,7 @@ function syncSeasonalEffects() {
   const reduced = a.motion === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const visualKey = `${season}:${season === 'spring' ? a.springStyle : ''}`;
   if (seasonalVisualKey && visualKey !== seasonalVisualKey) {
-    document.querySelectorAll('.seasonal-collected, .seasonal-falling, .seasonal-scattering').forEach(p => p.remove());
+    document.querySelectorAll('.seasonal-falling').forEach(p => p.remove());
   }
   seasonalVisualKey = visualKey;
   document.body.dataset.season = season;
@@ -2109,20 +2219,13 @@ function syncSeasonalEffects() {
   if (!enabled) {
     if (seasonalParticleTimer) window.clearInterval(seasonalParticleTimer);
     seasonalParticleTimer = null;
-    document.querySelectorAll('.seasonal-collected, .seasonal-falling, .seasonal-scattering').forEach(p => p.remove());
+    document.querySelectorAll('.seasonal-falling').forEach(p => p.remove());
   } else if (!seasonalParticleTimer) {
     seasonalParticleTimer = window.setInterval(spawnSeasonalParticle, 1050);
     window.setTimeout(spawnSeasonalParticle, 450);
   }
   updateSeasonalStatus();
 }
-function scatterForEvent(event) {
-  const host = event.target?.closest?.('.seasonal-host');
-  if (host) scatterSeasonalParticles(host);
-}
-document.addEventListener('pointerdown', scatterForEvent, true);
-// Also scatter when a button is activated from the keyboard (Enter/Space).
-document.addEventListener('click', scatterForEvent, true);
 
 
 // Progressive Web App: install on supported browsers and keep the app shell available offline.
@@ -2165,6 +2268,14 @@ window.addEventListener('appinstalled', () => {
 });
 // Установка PWA и офлайн-кэширование доступны в комплекте list-multiplatform-pwa.zip.
 document.addEventListener('change', async event=>{
+  if (event.target.id === 'recipe-json-file' && event.target.files?.[0]) {
+    try {
+      const text = await event.target.files[0].text();
+      const mode = $('#recipe-import-mode')?.value || 'merge';
+      await loadRecipeJsonText(text, mode);
+    } catch (e) { toast(e.message || 'Не удалось импортировать файл рецептов.'); }
+    finally { event.target.value = ''; }
+  }
   if(event.target.id==='import-backup-file' && event.target.files?.[0]){
     try {const backup=JSON.parse(await event.target.files[0].text());const candidate=backup.data||backup;if(!candidate.settings||!Array.isArray(candidate.products)||!Array.isArray(candidate.recipes)||!Array.isArray(candidate.plan)||!Array.isArray(candidate.pantry))throw new Error('Файл не похож на резервную копию приложения.');
       if(!confirm('Заменить текущие данные содержимым резервной копии?')){event.target.value='';return;}
@@ -2199,6 +2310,9 @@ document.addEventListener('change', event => {
 });
 $('#product-image-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;if(file.size>8*1024*1024){toast('Файл больше 8 МБ');return;}const fd=new FormData();fd.append('file',file);try{const res=await api('/api/upload',{method:'POST',body:fd});$('#product-form').elements.image_url.value=res.url;toast('Фото загружено');}catch(e){toast(e.message);}});
 
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA offline cache registration failed:', err)));
+}
 if (!localState.appearance) { localState.appearance = {...APPEARANCE_DEFAULTS}; persistLocalState(); }
 applyAppearance();
 seasonalDateKey = `${new Date().getFullYear()}-${new Date().getMonth()}-${new Date().getDate()}`;

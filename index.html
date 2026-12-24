@@ -1061,6 +1061,52 @@ body[data-motion="reduced"] .brand-mark,
 body[data-motion="reduced"] .brand-mark svg { animation:none !important; }
 body[data-motion="reduced"] #seasonal-layer { display:none !important; }
 
+
+
+/* Playful, gentle interactions for the plate and the leaf mark. */
+.plate {
+  /* Keep the slow idle float while using the independent translate property for cursor avoidance. */
+  translate: var(--plate-evade, 0px 0px);
+  transition: translate 260ms cubic-bezier(.2,.8,.2,1);
+  will-change: transform, translate;
+}
+.brand-mark svg { animation: none !important; }
+.brand-mark svg path:first-child {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: list-leaf-wing-flap 8.2s ease-in-out infinite;
+}
+.brand-mark svg path:last-child {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: list-leaf-vein-flap 8.2s ease-in-out infinite;
+}
+@keyframes list-leaf-wing-flap {
+  0%, 84%, 100% { transform: scaleX(1) rotate(0deg); }
+  86% { transform: scaleX(.70) rotate(-8deg); }
+  88% { transform: scaleX(1.05) rotate(6deg); }
+  90% { transform: scaleX(.76) rotate(-6deg); }
+  92% { transform: scaleX(1) rotate(0deg); }
+}
+@keyframes list-leaf-vein-flap {
+  0%, 84%, 100% { transform: translateX(0) rotate(0deg); }
+  86% { transform: translateX(-.6px) rotate(-2deg); }
+  88% { transform: translateX(.5px) rotate(2deg); }
+  90% { transform: translateX(-.4px) rotate(-1deg); }
+  92% { transform: translateX(0) rotate(0deg); }
+}
+@media (hover: none), (pointer: coarse) {
+  .plate { translate: 0 0 !important; transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate { translate: none !important; transition: none !important; }
+  .brand-mark svg path:first-child,
+  .brand-mark svg path:last-child { animation: none !important; }
+}
+body[data-motion="reduced"] .plate { translate: none !important; transition: none !important; }
+body[data-motion="reduced"] .brand-mark svg path:first-child,
+body[data-motion="reduced"] .brand-mark svg path:last-child { animation: none !important; }
+
 </style>
 </head>
 <body>
@@ -2324,6 +2370,53 @@ seasonalClockTimer = window.setInterval(() => {
 }, 60000);
 (async()=>{try{data=await api('/api/bootstrap');render();}catch(e){$('#app-content').innerHTML=`<div class="panel panel-pad"><h2>Не удалось открыть данные</h2><p>${esc(e.message)}</p><p>Проверьте, разрешено ли этому браузеру хранить данные сайта. Резервную копию можно восстановить в настройках.</p></div>`;}})();
 
+</script>
+
+
+<script>
+/* The hero plate gently moves away from a nearby mouse pointer. */
+(() => {
+  let lastArt = null;
+  const resetPlate = (art) => {
+    const plate = art && art.querySelector('.plate');
+    if (plate) plate.style.setProperty('--plate-evade', '0px 0px');
+  };
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch' || event.pointerType === 'coarse') return;
+    const art = event.target && event.target.closest ? event.target.closest('.hero-art') : null;
+    if (!art) {
+      if (lastArt) resetPlate(lastArt);
+      lastArt = null;
+      return;
+    }
+    if (lastArt && lastArt !== art) resetPlate(lastArt);
+    lastArt = art;
+    const plate = art.querySelector('.plate');
+    if (!plate) return;
+    const rect = plate.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = cx - event.clientX;
+    const dy = cy - event.clientY;
+    const distance = Math.hypot(dx, dy);
+    const radius = 150;
+    if (distance >= radius || distance < 1) {
+      plate.style.setProperty('--plate-evade', '0px 0px');
+      return;
+    }
+    const strength = Math.min(24, (1 - distance / radius) * 29);
+    const x = (dx / distance) * strength;
+    const y = (dy / distance) * strength;
+    plate.style.setProperty('--plate-evade', `${x.toFixed(1)}px ${y.toFixed(1)}px`);
+  }, {passive: true});
+  document.addEventListener('pointerleave', (event) => {
+    if (lastArt && event.target === document) resetPlate(lastArt);
+  });
+  window.addEventListener('blur', () => {
+    if (lastArt) resetPlate(lastArt);
+    lastArt = null;
+  });
+})();
 </script>
 
 </body>

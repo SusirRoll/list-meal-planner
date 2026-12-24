@@ -1,8 +1,9 @@
-const CACHE_NAME = 'list-meal-planner-pwa-v7';
+const CACHE_NAME = 'list-meal-planner-pwa-v8';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './recipes.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',

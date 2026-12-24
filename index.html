@@ -1063,49 +1063,56 @@ body[data-motion="reduced"] #seasonal-layer { display:none !important; }
 
 
 
-/* Playful, gentle interactions for the plate and the leaf mark. */
-.plate {
-  /* Keep the slow idle float while using the independent translate property for cursor avoidance. */
-  translate: var(--plate-evade, 0px 0px);
-  transition: translate 260ms cubic-bezier(.2,.8,.2,1);
-  will-change: transform, translate;
+
+
+/* Reliable, observable micro-interactions. */
+.hero-plate-wrap {
+  position: absolute;
+  z-index: 3;
+  right: 91px;
+  top: 56px;
+  width: 152px;
+  height: 152px;
+  pointer-events: none;
+  transform: translate3d(var(--plate-evade-x, 0px), var(--plate-evade-y, 0px), 0);
+  transition: transform 230ms cubic-bezier(.18,.75,.22,1);
+  will-change: transform;
 }
-.brand-mark svg { animation: none !important; }
-.brand-mark svg path:first-child {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: list-leaf-wing-flap 8.2s ease-in-out infinite;
+.hero-plate-wrap .plate {
+  position: relative;
+  inset: auto;
+  right: auto;
+  top: auto;
+  margin: 0;
 }
-.brand-mark svg path:last-child {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: list-leaf-vein-flap 8.2s ease-in-out infinite;
+.brand-mark { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.brand-mark:focus-visible { outline: 2px solid var(--accent, var(--green)); outline-offset: 3px; }
+.brand-mark svg { transform-origin: 50% 50%; backface-visibility: visible; }
+.brand-mark.flapping svg { animation: list-mark-flap .78s cubic-bezier(.35,.05,.35,1) both !important; }
+@keyframes list-mark-flap {
+  0% { transform: perspective(70px) rotateY(0deg) rotateZ(0deg) scale(1); }
+  18% { transform: perspective(70px) rotateY(68deg) rotateZ(-8deg) scaleX(.72); }
+  34% { transform: perspective(70px) rotateY(-12deg) rotateZ(5deg) scaleX(1.05); }
+  52% { transform: perspective(70px) rotateY(62deg) rotateZ(-6deg) scaleX(.76); }
+  70% { transform: perspective(70px) rotateY(-8deg) rotateZ(4deg) scaleX(1.02); }
+  100% { transform: perspective(70px) rotateY(0deg) rotateZ(0deg) scale(1); }
 }
-@keyframes list-leaf-wing-flap {
-  0%, 84%, 100% { transform: scaleX(1) rotate(0deg); }
-  86% { transform: scaleX(.70) rotate(-8deg); }
-  88% { transform: scaleX(1.05) rotate(6deg); }
-  90% { transform: scaleX(.76) rotate(-6deg); }
-  92% { transform: scaleX(1) rotate(0deg); }
-}
-@keyframes list-leaf-vein-flap {
-  0%, 84%, 100% { transform: translateX(0) rotate(0deg); }
-  86% { transform: translateX(-.6px) rotate(-2deg); }
-  88% { transform: translateX(.5px) rotate(2deg); }
-  90% { transform: translateX(-.4px) rotate(-1deg); }
-  92% { transform: translateX(0) rotate(0deg); }
+.settings-save { justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.settings-save-state { color: var(--muted); font-size: 11px; }
+.settings-save-state[data-saved="true"] { color: var(--accent, var(--green)); }
+.settings-save-state[data-saved="false"] { color: var(--red, #c45b50); }
+@media (max-width: 650px) {
+  .hero-plate-wrap { right: 61px; top: 5px; width: 95px; height: 95px; }
 }
 @media (hover: none), (pointer: coarse) {
-  .plate { translate: 0 0 !important; transition: none; }
+  .hero-plate-wrap { transform: none !important; transition: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .plate { translate: none !important; transition: none !important; }
-  .brand-mark svg path:first-child,
-  .brand-mark svg path:last-child { animation: none !important; }
+  .hero-plate-wrap { transform: none !important; transition: none !important; }
+  .brand-mark.flapping svg { animation: none !important; }
 }
-body[data-motion="reduced"] .plate { translate: none !important; transition: none !important; }
-body[data-motion="reduced"] .brand-mark svg path:first-child,
-body[data-motion="reduced"] .brand-mark svg path:last-child { animation: none !important; }
+body[data-motion="reduced"] .hero-plate-wrap { transform: none !important; transition: none !important; }
+body[data-motion="reduced"] .brand-mark.flapping svg { animation: none !important; }
 
 </style>
 </head>
@@ -1113,7 +1120,7 @@ body[data-motion="reduced"] .brand-mark svg path:last-child { animation: none !i
   <div class="app-layout">
     <aside class="sidebar" id="sidebar">
       <div class="brand-row">
-        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 6.5c5.8 0 10.1 3.8 10.1 9.2 0 5.2-4.1 9.1-9.2 9.1-.6-7.9-1.6-12.1-.9-18.3Z"/><path d="M12.1 23.7c2.8-6.1 6.4-10.3 12.4-14.2"/></svg></div>
+        <div class="brand-mark" role="button" tabindex="0" aria-label="Листик машет крылышками"><svg viewBox="0 0 32 32"><path d="M8 6.5c5.8 0 10.1 3.8 10.1 9.2 0 5.2-4.1 9.1-9.2 9.1-.6-7.9-1.6-12.1-.9-18.3Z"/><path d="M12.1 23.7c2.8-6.1 6.4-10.3 12.4-14.2"/></svg></div>
         <div><div class="brand-name">лист</div><div class="brand-caption">планировщик питания</div></div>
       </div>
       <div class="nav-label">ПЛАНИРОВАНИЕ</div>
@@ -1545,7 +1552,7 @@ function renderDashboard() {
   return `
     <section class="hero-panel">
       <div class="hero-copy"><div class="hero-kicker">ВАША НЕДЕЛЯ · ${dateRange().toUpperCase()}</div><h1>Планируйте вкусную неделю без лишних трат.</h1><p>Соберите меню, используйте продукты из запасов и заранее узнайте, сколько понадобится на покупки.</p><div class="hero-actions">${button('Собрать меню','generate','button-primary','calendar')}${button('Открыть корзину','view-cart','button-quiet','basket')}</div></div>
-      <div class="hero-art" aria-hidden="true"><div class="hero-spark a">✳</div><div class="hero-spark b">✦</div><div class="plate"><div class="plate-inner"><i class="food-shape one"></i><i class="food-shape two"></i><i class="food-shape three"></i><i class="food-leaf one"></i><i class="food-leaf two"></i></div></div></div>
+      <div class="hero-art" aria-hidden="true"><div class="hero-spark a">✳</div><div class="hero-spark b">✦</div><div class="hero-plate-wrap"><div class="plate"><div class="plate-inner"><i class="food-shape one"></i><i class="food-shape two"></i><i class="food-shape three"></i><i class="food-leaf one"></i><i class="food-leaf two"></i></div></div></div></div>
     </section>
     <section class="metric-grid">
       <div class="metric-card"><div class="metric-top"><span>Запланировано блюд</span><span class="metric-icon">${icon('calendar')}</span></div><div class="metric-value">${planned}<span style="font-size:13px;color:#93a095;font-weight:600"> / ${7*data.settings.meals.length}</span></div><div class="metric-foot">На ближайшие семь дней</div></div>
@@ -1637,7 +1644,7 @@ function renderSettings() {
         <section class="panel settings-section"><h2>Приёмы пищи</h2><p>В меню попадут только отмеченные категории.</p><div class="check-grid">${meals}</div></section>
         <section class="panel settings-section"><h2>Кухонная техника</h2><p>Генератор не предложит блюда, для которых нет нужного прибора.</p><div class="check-grid">${equipment}</div></section>
         <section class="panel settings-section"><h2>Исключённые продукты</h2><p>Перечислите ингредиенты, которые не нужно включать в меню.</p><label class="field"><span>Через запятую</span><input name="excluded" value="${esc((s.excluded||[]).join(', '))}" placeholder="Например, грибы, арахис"></label></section>
-        <section class="settings-section" style="padding:0"><div class="settings-save"><button class="button button-primary" type="submit">Сохранить настройки</button></div></section>
+        <section class="settings-section" style="padding:0"><div class="settings-save"><span id="settings-save-state" class="settings-save-state" role="status">Изменения сохраняются автоматически</span><button class="button button-primary" type="submit">Сохранить настройки</button></div></section>
       </div>
       <div>
         <section class="panel settings-section"><h2>Магазины</h2><p>Можно вести цены одного магазина или сравнивать сети вручную.</p><div class="form-grid"><label class="field"><span>Режим покупки</span><select name="store_mode"><option value="one" ${s.store_mode==='one'?'selected':''}>Один магазин</option><option value="multiple" ${s.store_mode==='multiple'?'selected':''}>Несколько магазинов</option></select></label><label class="field"><span>Основной магазин</span><select name="selected_store">${(s.stores||[]).map(st=>`<option ${st===s.selected_store?'selected':''}>${esc(st)}</option>`).join('')}</select></label></div><div class="store-list" style="margin-top:14px">${stores}</div><div class="store-add"><input id="new-store-name" placeholder="Добавить сеть"><button class="button button-secondary button-small" type="button" data-action="add-store">Добавить</button></div></section>
@@ -1915,11 +1922,46 @@ async function savePantry(event) {
   try {await api('/api/pantry',{method:'POST',body:{product_id:Number(f.elements.product_id.value),quantity:Number(f.elements.quantity.value),location:f.elements.location.value,expires_on:f.elements.expires_on.value,notes:f.elements.notes.value}});closeDialog('pantry-dialog');await refresh('Запасы обновлены');}
   catch(e){toast(e.message);}
 }
+function readSettingsForm(form) {
+  const value = name => form.elements.namedItem(name)?.value ?? '';
+  const budget = Number(value('budget'));
+  const people = Number(value('people'));
+  if (!Number.isFinite(budget) || budget < 0) throw new Error('Проверьте недельный бюджет.');
+  if (!Number.isInteger(people) || people < 1 || people > 30) throw new Error('Количество людей должно быть от 1 до 30.');
+  const stores = Array.isArray(localState.settings.stores) ? localState.settings.stores : [];
+  const selectedStore = String(value('selected_store') || localState.settings.selected_store || stores[0] || '');
+  const uniqueStores = [...new Set([...stores, ...(selectedStore ? [selectedStore] : [])])];
+  return {
+    ...localState.settings,
+    budget, people,
+    region: String(value('region')),
+    city: String(value('city')).trim(),
+    store_mode: String(value('store_mode') || 'one'),
+    selected_store: selectedStore,
+    stores: uniqueStores,
+    meals: $$('input[name="meals"]:checked', form).map(x => x.value),
+    equipment: $$('input[name="equipment"]:checked', form).map(x => x.value),
+    excluded: String(value('excluded')).split(',').map(x => x.trim()).filter(Boolean)
+  };
+}
+function saveSettingsForm(form) {
+  const next = readSettingsForm(form);
+  localState.settings = next;
+  if (!persistLocalState()) throw new Error('Не удалось сохранить настройки в этом браузере. Проверьте разрешения и свободное место.');
+  if (data) data.settings = clone(next);
+  const status = $('#settings-save-state');
+  if (status) { status.textContent = 'Изменения сохранены в этом браузере'; status.dataset.saved = 'true'; }
+  return next;
+}
 async function saveSettings(event) {
-  event.preventDefault(); const f=event.currentTarget;
-  const body={budget:Number(f.elements.budget.value),people:Number(f.elements.people.value),region:f.elements.region.value,city:f.elements.city.value,store_mode:f.elements.store_mode.value,selected_store:f.elements.selected_store.value,stores:data.settings.stores,meals:$$('input[name="meals"]:checked',f).map(x=>x.value),equipment:$$('input[name="equipment"]:checked',f).map(x=>x.value),excluded:f.elements.excluded.value.split(',').map(x=>x.trim()).filter(Boolean)};
-  try {await api('/api/settings',{method:'PUT',body});await refresh('Настройки сохранены');}
-  catch(e){toast(e.message);}
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    saveSettingsForm(form);
+    data = makeBootstrap();
+    render();
+    toast('Настройки сохранены');
+  } catch (e) { toast(e.message || 'Не удалось сохранить настройки.'); }
 }
 async function uploadImage(file) {
   if (!file) return;
@@ -2356,6 +2398,31 @@ document.addEventListener('change', event => {
 });
 $('#product-image-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;if(file.size>8*1024*1024){toast('Файл больше 8 МБ');return;}const fd=new FormData();fd.append('file',file);try{const res=await api('/api/upload',{method:'POST',body:fd});$('#product-form').elements.image_url.value=res.url;toast('Фото загружено');}catch(e){toast(e.message);}});
 
+
+/* Reliable automatic settings persistence for dynamically rendered forms. */
+(() => {
+  const supported = new Set(['budget','people','region','city','store_mode','selected_store','excluded','meals','equipment']);
+  function handleSettingsEdit(event) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const form = target.closest('#settings-form');
+    if (!form || !supported.has(target.name)) return;
+    // Avoid writing invalid intermediate values while a number field is being edited.
+    if ((target.name === 'budget' && (!Number.isFinite(Number(target.value)) || Number(target.value) < 0)) ||
+        (target.name === 'people' && (!Number.isInteger(Number(target.value)) || Number(target.value) < 1 || Number(target.value) > 30))) return;
+    try {
+      saveSettingsForm(form);
+    } catch (error) {
+      const status = document.querySelector('#settings-save-state');
+      if (status) { status.textContent = error.message || 'Не удалось сохранить'; status.dataset.saved = 'false'; }
+      console.warn('Settings autosave failed:', error);
+    }
+  }
+  document.addEventListener('input', handleSettingsEdit);
+  document.addEventListener('change', handleSettingsEdit);
+  window.addEventListener('pagehide', () => { try { persistLocalState(); } catch (_) {} });
+})();
+
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA offline cache registration failed:', err)));
 }
@@ -2373,49 +2440,79 @@ seasonalClockTimer = window.setInterval(() => {
 </script>
 
 
+
+
+
 <script>
-/* The hero plate gently moves away from a nearby mouse pointer. */
+/* Plate evades the pointer using a separate wrapper, so its idle float stays independent. */
 (() => {
-  let lastArt = null;
-  const resetPlate = (art) => {
-    const plate = art && art.querySelector('.plate');
-    if (plate) plate.style.setProperty('--plate-evade', '0px 0px');
-  };
+  let currentX = 0;
+  let currentY = 0;
+  let lastWrap = null;
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function resetPlate() {
+    const wrap = document.querySelector('.hero-plate-wrap');
+    if (!wrap) return;
+    currentX = 0; currentY = 0;
+    lastWrap = wrap;
+    wrap.style.setProperty('--plate-evade-x', '0px');
+    wrap.style.setProperty('--plate-evade-y', '0px');
+  }
   document.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch' || event.pointerType === 'coarse') return;
-    const art = event.target && event.target.closest ? event.target.closest('.hero-art') : null;
-    if (!art) {
-      if (lastArt) resetPlate(lastArt);
-      lastArt = null;
-      return;
-    }
-    if (lastArt && lastArt !== art) resetPlate(lastArt);
-    lastArt = art;
-    const plate = art.querySelector('.plate');
-    if (!plate) return;
-    const rect = plate.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = cx - event.clientX;
-    const dy = cy - event.clientY;
+    if (!canHover || event.pointerType === 'touch' || document.body.dataset.motion === 'reduced') return;
+    const art = document.querySelector('.hero-art');
+    const wrap = art && art.querySelector('.hero-plate-wrap');
+    if (!art || !wrap) { currentX = 0; currentY = 0; lastWrap = null; return; }
+    if (wrap !== lastWrap) { currentX = 0; currentY = 0; lastWrap = wrap; }
+    const rect = wrap.getBoundingClientRect();
+    // Remove the previous displacement to calculate the stable, unshifted plate centre.
+    const cx = rect.left + rect.width / 2 - currentX;
+    const cy = rect.top + rect.height / 2 - currentY;
+    let dx = cx - event.clientX;
+    let dy = cy - event.clientY;
     const distance = Math.hypot(dx, dy);
-    const radius = 150;
-    if (distance >= radius || distance < 1) {
-      plate.style.setProperty('--plate-evade', '0px 0px');
-      return;
-    }
-    const strength = Math.min(24, (1 - distance / radius) * 29);
-    const x = (dx / distance) * strength;
-    const y = (dy / distance) * strength;
-    plate.style.setProperty('--plate-evade', `${x.toFixed(1)}px ${y.toFixed(1)}px`);
-  }, {passive: true});
-  document.addEventListener('pointerleave', (event) => {
-    if (lastArt && event.target === document) resetPlate(lastArt);
+    const radius = 205;
+    if (distance >= radius) { resetPlate(); return; }
+    if (distance < 1) { dx = 1; dy = -0.25; }
+    const d = Math.max(1, Math.hypot(dx, dy));
+    const strength = 54 * Math.pow(Math.max(0, 1 - distance / radius), 1.12);
+    currentX = Math.max(-48, Math.min(48, dx / d * strength));
+    currentY = Math.max(-36, Math.min(36, dy / d * strength));
+    wrap.style.setProperty('--plate-evade-x', `${currentX.toFixed(1)}px`);
+    wrap.style.setProperty('--plate-evade-y', `${currentY.toFixed(1)}px`);
+  }, {passive:true});
+  window.addEventListener('blur', resetPlate);
+  document.addEventListener('pointerout', event => { if (!event.relatedTarget) resetPlate(); });
+  window.addEventListener('resize', resetPlate);
+})();
+
+/* The leaf mark flaps occasionally and every time the user taps/clicks it. */
+(() => {
+  const mark = document.querySelector('.brand-mark');
+  if (!mark) return;
+  const reduced = () => document.body.dataset.motion === 'reduced' ||
+    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function flap() {
+    if (reduced()) return;
+    mark.classList.remove('flapping');
+    // Force a style/layout boundary so a quick repeated click restarts the animation.
+    void mark.offsetWidth;
+    mark.classList.add('flapping');
+    window.clearTimeout(mark._flapTimer);
+    mark._flapTimer = window.setTimeout(() => mark.classList.remove('flapping'), 900);
+  }
+  mark.addEventListener('click', flap);
+  mark.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); flap(); }
   });
-  window.addEventListener('blur', () => {
-    if (lastArt) resetPlate(lastArt);
-    lastArt = null;
-  });
+  const schedule = () => {
+    const delay = 6500 + Math.random() * 6500;
+    window.setTimeout(() => {
+      if (!document.hidden) flap();
+      schedule();
+    }, delay);
+  };
+  schedule();
 })();
 </script>
 

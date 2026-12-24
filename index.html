@@ -1,0 +1,1907 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Лист">
+  <meta name="application-name" content="Лист">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="Планируйте меню на неделю, учитывайте запасы и считайте стоимость покупок.">
+  <title>Лист — планировщик питания</title>
+<style>
+:root {
+  --bg: #f6f7f2;
+  --surface: #ffffff;
+  --surface-soft: #fbfcf8;
+  --ink: #26352d;
+  --ink-soft: #59665e;
+  --muted: #829087;
+  --line: #e7ebe3;
+  --green: var(--accent, #39684f);
+  --green-dark: color-mix(in srgb, var(--green) 78%, #142018 22%);
+  --green-light: color-mix(in srgb, var(--green) 12%, white);
+  --sage: color-mix(in srgb, var(--green) 18%, white);
+  --warm: #f3eadc;
+  --orange: #b66c36;
+  --orange-light: #fbf0e5;
+  --red: #b64e45;
+  --shadow: 0 14px 40px rgba(37, 58, 45, .06);
+  --radius: 18px;
+  --font: 'Segoe UI', Arial, system-ui, sans-serif;
+  --display: 'Segoe UI', Arial, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, input, select, textarea { touch-action: manipulation; }
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+html { min-width: 320px; background: var(--bg); }
+body { margin: 0; color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(68, 122, 87, .28); outline-offset: 2px; }
+.app-layout { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+.sidebar { background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 28px 18px 18px; min-height: 100vh; position: sticky; top: 0; height: 100vh; z-index: 20; }
+.brand-row { display: flex; align-items: center; gap: 11px; padding: 0 11px 38px; }
+.brand-mark { width: 38px; height: 38px; border-radius: 12px; background: var(--green); display: grid; place-items: center; }
+.brand-mark svg { width: 26px; height: 26px; fill: none; stroke: #f5f8ee; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.brand-name { font-family: var(--display); font-size: 23px; font-weight: 800; letter-spacing: -.07em; line-height: 1.05; }
+.brand-caption { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: .01em; }
+.nav-label { color: #9aa49c; font-size: 10px; font-weight: 700; letter-spacing: .12em; padding: 0 13px 10px; }
+.second-label { margin-top: 27px; }
+.main-nav { display: grid; gap: 4px; }
+.nav-item { border: 0; background: transparent; color: #5b695f; display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; min-height: 46px; border-radius: 11px; padding: 0 13px; font-size: 13px; font-weight: 600; transition: background .18s ease, color .18s ease; }
+.nav-item:hover { background: #f5f8f3; color: var(--green-dark); }
+.nav-item.active { background: #eaf2e8; color: var(--green-dark); }
+.nav-icon, .tip-icon { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 18px; }
+.nav-icon svg, .tip-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav-count { margin-left: auto; min-width: 22px; height: 22px; border-radius: 7px; background: rgba(57, 104, 79, .09); color: var(--green); font-size: 11px; display: grid; place-items: center; }
+.sidebar-spacer { flex: 1; min-height: 25px; }
+.sidebar-tip { margin: 22px 4px 17px; padding: 16px 15px 15px; background: #f4f7f0; border-radius: 14px; color: var(--green-dark); }
+.tip-icon { margin-bottom: 10px; color: var(--green); }
+.tip-title { font-size: 12px; font-weight: 700; }
+.sidebar-tip p { color: #6f7f73; font-size: 11px; line-height: 1.55; margin: 5px 0 0; }
+.settings-link { margin-top: 2px; }
+.sidebar-footer { padding: 18px 8px 0; border-top: 1px solid var(--line); margin-top: 10px; display: flex; gap: 8px; align-items: center; color: #89958b; font-size: 10px; }
+.status-dot { width: 7px; height: 7px; background: #6fa77b; border-radius: 50%; box-shadow: 0 0 0 3px #eaf4e9; }
+.main-area { min-width: 0; }
+.topbar { height: 76px; padding: 0 clamp(22px, 4vw, 58px); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.62); }
+.breadcrumbs { display: flex; align-items: center; gap: 10px; color: #98a39a; font-size: 12px; }
+.breadcrumbs strong { color: #35443a; font-weight: 700; }
+.crumb-sep { color: #c6cdc5; }
+.topbar-right { display: flex; align-items: center; gap: 18px; }
+.week-chip { display: flex; gap: 8px; align-items: center; color: #67756b; font-size: 11px; padding: 8px 11px; background: white; border: 1px solid var(--line); border-radius: 9px; }
+.week-chip svg { width: 14px; height: 14px; stroke: var(--green); fill: none; stroke-width: 1.7; }
+.avatar { height: 32px; width: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #bb8b63; font-size: 12px; font-weight: 700; }
+.install-app-button { white-space: nowrap; }
+.install-app-button[hidden] { display: none; }
+.mobile-menu { display: none; border: 0; background: transparent; color: var(--ink); padding: 7px; }
+.mobile-menu svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.content-wrap { padding: 34px clamp(22px, 4vw, 58px) 60px; max-width: 1700px; margin: 0 auto; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+.eyebrow { color: #8c9a8d; font-size: 10px; font-weight: 700; letter-spacing: .13em; margin-bottom: 8px; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-family: var(--display); font-size: clamp(26px, 3vw, 34px); letter-spacing: -.045em; line-height: 1.18; margin: 0; font-weight: 800; }
+.page-description { color: #859087; font-size: 13px; margin: 8px 0 0; }
+.page-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.button { min-height: 42px; border: 1px solid transparent; border-radius: 10px; padding: 0 16px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; transition: background .18s, transform .18s, border-color .18s; }
+.button:active { transform: translateY(1px); }
+.button svg, .text-button svg, .icon-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button-primary { color: white; background: var(--green); box-shadow: 0 4px 11px rgba(57,104,79,.14); }
+.button-primary:hover { background: var(--green-dark); }
+.button-secondary { background: #edf3e9; color: var(--green-dark); }
+.button-secondary:hover { background: #e1eddd; }
+.button-quiet { background: #fff; color: #637067; border-color: var(--line); }
+.button-quiet:hover { background: #f7f9f5; }
+.button-danger { background: #fff5f4; color: var(--red); border-color: #f2d9d6; }
+.button-small { min-height: 33px; border-radius: 8px; padding: 0 11px; font-size: 11px; }
+.icon-button { border: 1px solid var(--line); background: #fff; color: #728075; border-radius: 9px; width: 36px; height: 36px; display: inline-grid; place-items: center; }
+.icon-button:hover { background: #f5f8f3; color: var(--green); }
+.text-button { border: 0; background: transparent; padding: 4px 0; display: inline-flex; gap: 6px; align-items: center; color: var(--green); font-size: 12px; font-weight: 700; }
+.hero-panel { min-height: 224px; background: #e7eee2; border-radius: 21px; overflow: hidden; position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(230px, .85fr); margin-bottom: 22px; }
+.hero-copy { padding: 32px 38px; position: relative; z-index: 2; }
+.hero-kicker { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #6e8b70; margin-bottom: 13px; }
+.hero-copy h1 { font-size: clamp(27px, 3.2vw, 39px); max-width: 540px; color: #294b39; line-height: 1.15; }
+.hero-copy p { color: #63776a; font-size: 13px; line-height: 1.65; max-width: 460px; margin: 13px 0 19px; }
+.hero-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.hero-art { position: relative; min-height: 210px; }
+.hero-art::before { content: ''; position: absolute; width: 255px; height: 255px; right: 37px; top: 5px; background: #d5e1ce; border-radius: 50%; }
+.hero-art::after { content: ''; position: absolute; width: 183px; height: 183px; right: 73px; top: 42px; background: #f3e7d5; border-radius: 50%; }
+.plate { position: absolute; z-index: 1; width: 152px; height: 152px; right: 91px; top: 56px; border-radius: 50%; background: #fffefa; border: 9px solid #f8f6ed; box-shadow: 0 13px 22px rgba(67,83,60,.13); display: flex; align-items: center; justify-content: center; }
+.plate-inner { width: 114px; height: 114px; border-radius: 50%; background: #eef0d5; position: relative; overflow: hidden; }
+.food-shape { position: absolute; border-radius: 100px; background: #d98b4a; box-shadow: inset 0 -4px 0 rgba(138,73,28,.12); transform: rotate(27deg); }
+.food-shape.one { width: 55px; height: 23px; left: 18px; top: 23px; }
+.food-shape.two { width: 45px; height: 21px; left: 47px; top: 56px; transform: rotate(-24deg); background: #c77b3f; }
+.food-shape.three { width: 27px; height: 18px; left: 19px; top: 70px; transform: rotate(-43deg); background: #e5a256; }
+.food-leaf { position: absolute; width: 24px; height: 13px; border-radius: 100% 0 100% 0; background: #668f5b; transform: rotate(-28deg); }
+.food-leaf.one { left: 55px; top: 15px; }.food-leaf.two { left: 15px; top: 48px; transform: rotate(25deg); }
+.hero-spark { position: absolute; color: #a4b797; font-size: 22px; z-index: 2; }.hero-spark.a { top: 32px; right: 58px; }.hero-spark.b { bottom: 25px; right: 235px; font-size: 15px; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+.metric-card { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 17px 19px; min-height: 110px; box-shadow: 0 3px 14px rgba(37,58,45,.025); }
+.metric-top { display: flex; justify-content: space-between; align-items: center; color: #89958c; font-size: 11px; font-weight: 600; }
+.metric-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 9px; background: #edf4ea; color: var(--green); }
+.metric-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.metric-value { font-family: var(--display); font-size: 25px; font-weight: 800; letter-spacing: -.04em; color: #2f4637; margin-top: 9px; line-height: 1.1; }
+.metric-foot { font-size: 10px; color: #9aa49b; margin-top: 6px; }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(280px,.65fr); gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 3px 14px rgba(37,58,45,.025); }
+.panel-pad { padding: 20px 21px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 17px; }
+.panel-head h2 { font-family: var(--display); font-size: 16px; font-weight: 800; letter-spacing: -.025em; margin: 0; }
+.panel-head p { color: #98a29a; font-size: 10px; margin: 5px 0 0; }
+.inline-link { color: var(--green); font-size: 11px; font-weight: 700; text-decoration: none; border: 0; background: transparent; padding: 6px; }
+.inline-link:hover { text-decoration: underline; }
+.week-preview { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px; }
+.day-preview { background: #fafbf8; border: 1px solid #edf0e9; border-radius: 12px; padding: 10px 8px; min-height: 121px; }
+.day-preview.today { border-color: #a9c5a5; background: #f1f6ee; }
+.day-name { font-size: 10px; font-weight: 700; color: #758277; margin-bottom: 9px; }
+.meal-dot { width: 100%; height: 5px; border-radius: 99px; background: #d8e6d5; margin: 5px 0; }
+.meal-dot.missing { background: #edf0eb; }
+.day-count { font-size: 9px; color: #95a096; margin-top: 8px; line-height: 1.4; }
+.budget-panel { overflow: hidden; }
+.budget-top { padding: 20px 21px 17px; background: #f7f9f4; border-bottom: 1px solid #edf0e9; }
+.budget-total { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+.budget-total strong { font-family: var(--display); font-size: 28px; letter-spacing: -.05em; }
+.budget-total span { color: #8b978d; font-size: 11px; }
+.budget-progress { height: 7px; background: #e5eae1; border-radius: 20px; overflow: hidden; margin-top: 13px; }
+.budget-progress span { height: 100%; display: block; background: #6c9972; border-radius: inherit; transition: width .3s; }
+.budget-meta { display: flex; justify-content: space-between; color: #89958c; font-size: 10px; margin-top: 8px; }
+.budget-lines { padding: 13px 21px 19px; display: grid; gap: 11px; }
+.budget-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; color: #89958c; }
+.budget-line strong { color: #415247; font-size: 12px; }
+.budget-line .pending { color: var(--orange); }
+.section-gap { margin-top: 19px; }
+.mini-recipe-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+.mini-recipe { display: flex; align-items: center; gap: 12px; padding: 10px; background: #fbfcf9; border: 1px solid #edf0e9; border-radius: 12px; min-width: 0; }
+.recipe-thumb { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 10px; overflow: hidden; background: #edf2e8; display: grid; place-items: center; color: #789078; }
+.recipe-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.recipe-thumb svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.4; }
+.mini-recipe-title { font-size: 11px; font-weight: 700; color: #415247; line-height: 1.35; }
+.mini-recipe-meta { font-size: 10px; color: #9aa49c; margin-top: 5px; }
+.empty-state { text-align: center; padding: 32px 18px; color: #8d9990; }
+.empty-illustration { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 17px; display: grid; place-items: center; background: #eff4eb; color: #6f8e71; }
+.empty-illustration svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.empty-state h3 { font-family: var(--display); color: #435448; font-size: 15px; margin: 0 0 6px; }
+.empty-state p { font-size: 11px; max-width: 300px; margin: 0 auto 14px; line-height: 1.6; }
+.toolbar { display: flex; gap: 9px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.searchbox { min-width: 210px; max-width: 360px; flex: 1; position: relative; }
+.searchbox svg { position: absolute; width: 16px; height: 16px; top: 50%; transform: translateY(-50%); left: 12px; stroke: #97a298; fill: none; stroke-width: 1.7; pointer-events: none; }
+.searchbox input { width: 100%; height: 41px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 0 12px 0 38px; font-size: 12px; color: var(--ink); }
+.filter-select { height: 41px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: #fff; color: #5e6d62; font-size: 11px; }
+.recipe-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
+.recipe-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .18s, box-shadow .18s; }
+.recipe-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.recipe-cover { height: 143px; background: linear-gradient(135deg,#eaf1e4,#f2eade); position: relative; overflow: hidden; }
+.recipe-cover img { width: 100%; height: 100%; object-fit: cover; }
+.recipe-cover-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: #83a082; }
+.recipe-cover-placeholder svg { width: 42px; height: 42px; stroke: currentColor; fill: none; stroke-width: 1.2; }
+.meal-tag { position: absolute; left: 11px; top: 11px; padding: 5px 8px; border-radius: 7px; background: rgba(255,255,255,.92); color: #5b705f; font-size: 9px; font-weight: 700; }
+.favorite-button { position: absolute; right: 10px; top: 10px; width: 29px; height: 29px; border-radius: 9px; border: 0; background: rgba(255,255,255,.92); color: #9ca89d; display: grid; place-items: center; }
+.favorite-button.active { color: #c77d62; }
+.favorite-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.recipe-card-body { padding: 14px; }
+.recipe-card-body h3 { font-family: var(--display); font-size: 14px; letter-spacing: -.02em; margin: 0 0 6px; }
+.recipe-card-body p { font-size: 10px; color: #8f9a91; min-height: 31px; margin-bottom: 12px; line-height: 1.5; }
+.recipe-card-meta { display: flex; gap: 12px; align-items: center; color: #8c998f; font-size: 10px; padding-top: 10px; border-top: 1px solid #f0f2ed; }
+.recipe-card-meta span { display: inline-flex; gap: 5px; align-items: center; }
+.recipe-card-meta svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.card-actions { display: flex; gap: 7px; margin-top: 12px; }
+.card-actions .button { flex: 1; }
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; min-width: 650px; }
+.data-table th { text-align: left; font-size: 10px; letter-spacing: .05em; color: #97a198; font-weight: 700; padding: 12px 14px; background: #fafbf9; border-bottom: 1px solid var(--line); }
+.data-table td { border-bottom: 1px solid #f0f2ed; padding: 13px 14px; color: #59675d; font-size: 11px; vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: 0; }
+.data-table strong { color: #37483d; font-weight: 700; }
+.product-name-cell { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.product-mini-image { width: 35px; height: 35px; border-radius: 9px; background: #f0f4eb; display: grid; place-items: center; overflow: hidden; color: #849a80; flex: 0 0 35px; }
+.product-mini-image img { width: 100%; height: 100%; object-fit: cover; }
+.product-mini-image svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+.status-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; padding: 5px 8px; font-size: 9px; font-weight: 700; background: #eef5eb; color: #69836b; }
+.status-pill.warning { color: #a36a38; background: #fbf1e6; }
+.status-pill.muted { color: #859188; background: #f1f3ef; }
+.table-actions { display: flex; justify-content: flex-end; gap: 5px; }
+.small-action { border: 1px solid var(--line); border-radius: 7px; width: 30px; height: 30px; display: grid; place-items: center; background: white; color: #7e8b80; }
+.small-action:hover { color: var(--green); background: #f5f8f3; }
+.small-action.danger:hover { color: var(--red); background: #fff5f4; }
+.small-action svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+.menu-week { display: grid; gap: 13px; }
+.day-panel { background: white; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.day-panel-head { padding: 13px 18px; background: #fafbf8; border-bottom: 1px solid #edf0e9; display: flex; justify-content: space-between; align-items: center; }
+.day-panel-head strong { font-family: var(--display); font-size: 13px; }
+.day-panel-head small { display: block; font-size: 9px; color: #9aa49b; margin-top: 2px; }
+.day-panel-body { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.meal-slot { padding: 14px 16px; border-right: 1px solid #f0f2ed; min-height: 111px; }
+.meal-slot:last-child { border-right: 0; }
+.meal-slot-label { font-size: 9px; color: #97a198; font-weight: 700; margin-bottom: 7px; }
+.meal-slot h3 { font-size: 12px; font-weight: 700; color: #45554a; margin: 0 0 5px; line-height: 1.35; }
+.meal-slot p { margin: 0; color: #98a299; font-size: 9px; }
+.meal-slot-actions { display: flex; gap: 10px; margin-top: 8px; }
+.slot-action { padding: 0; border: 0; background: transparent; color: #789079; font-size: 9px; font-weight: 700; }
+.slot-action:hover { color: var(--green-dark); text-decoration: underline; }
+.slot-empty { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #a2aaa3; font-size: 10px; }
+.locked-mark { color: #a47d4d; font-size: 9px; font-weight: 700; }
+.cart-layout { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(270px,.6fr); gap: 18px; align-items: start; }
+.cart-group-title { font-size: 11px; color: #8d998f; font-weight: 700; padding: 15px 18px 8px; }
+.cart-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid #f0f2ed; }
+.cart-checkbox { width: 20px; height: 20px; accent-color: var(--green); flex: 0 0 20px; }
+.cart-row.bought { opacity: .57; }
+.cart-row.bought .cart-name { text-decoration: line-through; }
+.cart-row-main { flex: 1; min-width: 0; }
+.cart-name { font-size: 12px; font-weight: 700; color: #455449; }
+.cart-detail { margin-top: 3px; color: #98a299; font-size: 10px; }
+.cart-row-cost { min-width: 83px; text-align: right; }
+.cart-row-cost strong { font-family: var(--display); font-size: 12px; color: #405246; }
+.cart-row-cost small { display: block; color: #9ca69e; font-size: 9px; margin-top: 2px; }
+.cart-summary { padding: 20px; position: sticky; top: 18px; }
+.cart-summary h2 { font-family: var(--display); font-size: 15px; margin: 0 0 15px; }
+.cart-summary-line { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; color: #8a968d; font-size: 11px; }
+.cart-summary-line strong { color: #415247; font-size: 12px; }
+.cart-summary-total { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.cart-summary-total strong { font-family: var(--display); font-size: 25px; letter-spacing: -.04em; color: var(--green-dark); }
+.cart-summary p { color: #929d94; font-size: 10px; line-height: 1.6; margin: 12px 0 0; }
+.callout { padding: 12px 14px; background: #fbf4e9; border: 1px solid #f3e6d3; border-radius: 11px; color: #906a40; font-size: 10px; line-height: 1.55; margin-top: 13px; }
+.settings-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(250px,.55fr); gap: 17px; align-items: start; }
+.settings-section { padding: 20px; margin-bottom: 14px; }
+.settings-section h2 { font-family: var(--display); font-size: 15px; margin: 0 0 4px; }
+.settings-section > p { font-size: 10px; color: #97a198; margin-bottom: 17px; }
+.form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.form-grid.two-col { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > span { color: #6c7a6f; font-size: 10px; font-weight: 700; }
+.field small { color: #98a39a; font-weight: 500; }
+.field input, .field select, .field textarea { width: 100%; color: #435247; background: #fff; border: 1px solid #e4e9e1; border-radius: 9px; padding: 10px 11px; font-size: 11px; min-height: 39px; }
+.field textarea { resize: vertical; line-height: 1.5; }
+.field input::placeholder, .field textarea::placeholder { color: #b1bab2; }
+.span-2 { grid-column: span 2; }
+.check-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.check-option { display: flex; align-items: center; gap: 7px; color: #69766c; font-size: 10px; padding: 7px 8px; background: #fafbf9; border: 1px solid #edf0e9; border-radius: 8px; }
+.check-option input { accent-color: var(--green); }
+.settings-save { display: flex; justify-content: flex-end; padding-top: 5px; }
+.store-list { display: grid; gap: 8px; }
+.store-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid #edf0e9; border-radius: 9px; font-size: 11px; color: #57665c; }
+.store-row small { color: #9ca69e; font-size: 9px; display: block; margin-top: 3px; }
+.store-row button { border: 0; background: transparent; color: #97a39a; display: grid; place-items: center; }
+.store-row button svg { width: 14px; height: 14px; stroke: currentColor; fill: none; }
+.store-add { display: flex; gap: 7px; margin-top: 10px; }
+.store-add input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 10px; }
+.alert-note { display: flex; gap: 10px; padding: 13px; border-radius: 11px; background: #f1f5ee; color: #738575; font-size: 10px; line-height: 1.6; }
+.alert-note svg { flex: 0 0 16px; width: 16px; height: 16px; stroke: currentColor; fill: none; }
+.modal { width: min(94vw, 510px); max-height: 90vh; border: 1px solid var(--line); border-radius: 19px; padding: 23px; box-shadow: 0 24px 90px rgba(32,48,37,.22); color: var(--ink); overflow: auto; }
+.modal-wide { width: min(94vw, 720px); }
+.modal::backdrop { background: rgba(35,49,39,.32); backdrop-filter: blur(3px); }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 19px; }
+.modal-head h2 { font-family: var(--display); font-size: 22px; letter-spacing: -.04em; margin: 0; }
+.modal-subtitle { margin: 5px 0 0; color: #98a39a; font-size: 10px; }
+.form-section-title { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px; }
+.form-section-title h3 { font-family: var(--display); font-size: 13px; margin: 0; }
+.ingredient-editor { display: grid; gap: 8px; }
+.ingredient-row { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(75px,.6fr) minmax(86px,.6fr) 32px; gap: 7px; align-items: center; }
+.ingredient-row select, .ingredient-row input { min-width: 0; width: 100%; height: 36px; border: 1px solid #e6ebe3; border-radius: 8px; background: white; padding: 0 9px; font-size: 10px; color: #526055; }
+.ingredient-remove { border: 0; width: 30px; height: 30px; display: grid; place-items: center; background: #fff6f4; border-radius: 8px; color: #c17a6e; }
+.ingredient-remove svg { width: 14px; height: 14px; stroke: currentColor; fill: none; }
+.form-bottom-grid { margin-top: 20px; }
+.switch-field { display: flex; gap: 9px; align-items: center; color: #647269; font-size: 11px; }
+.switch-field input { position: absolute; opacity: 0; pointer-events: none; }
+.switch-track { width: 31px; height: 18px; background: #dfe5dc; border-radius: 99px; position: relative; transition: background .2s; }
+.switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: white; transition: transform .2s; }
+.switch-field input:checked + .switch-track { background: #6b9873; }
+.switch-field input:checked + .switch-track::after { transform: translateX(13px); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 23px; padding-top: 15px; border-top: 1px solid #eef0eb; }
+.file-input { max-width: 160px; padding: 6px !important; min-height: 39px !important; font-size: 9px !important; }
+.inline-field { display: flex; gap: 7px; }
+.inline-field input[type=text] { flex: 1; min-width: 0; }
+.choose-recipe-list { display: grid; gap: 8px; max-height: 54vh; overflow: auto; }
+.choose-recipe-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+.choose-recipe-item strong { display: block; font-size: 11px; color: #425247; }
+.choose-recipe-item small { color: #96a198; font-size: 9px; }
+.toast { position: fixed; bottom: 22px; right: 22px; max-width: min(400px, calc(100vw - 32px)); padding: 12px 16px; background: #2d4938; border-radius: 11px; color: #fff; font-size: 11px; box-shadow: 0 12px 30px rgba(24,44,31,.2); transform: translateY(15px); opacity: 0; pointer-events: none; transition: .22s; z-index: 100; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.muted-text { color: #9aa49c; }
+.empty-inline { padding: 18px; color: #9aa49c; font-size: 11px; text-align: center; }
+@media (max-width: 1120px) {
+  .app-layout { grid-template-columns: 220px minmax(0,1fr); }
+  .sidebar { padding-left: 13px; padding-right: 13px; }
+  .recipe-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dashboard-grid { grid-template-columns: minmax(0,1fr) minmax(250px,.72fr); }
+  .content-wrap { padding-left: 28px; padding-right: 28px; }
+}
+.sidebar-backdrop { display: none; }
+@media (max-width: 850px) {
+  .app-layout { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; width: 260px; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 15px 0 35px rgba(40,55,43,.12); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(25, 38, 29, .34); backdrop-filter: blur(2px); }
+  .sidebar { z-index: 20; padding-top: max(28px, env(safe-area-inset-top)); height: 100dvh; height: 100vh; }
+  .mobile-menu { display: grid; place-items: center; }
+  .topbar { padding: 0 20px; gap: 12px; }
+  .breadcrumbs { margin-right: auto; }
+  .content-wrap { padding: 26px 20px 45px; }
+  .dashboard-grid, .cart-layout, .settings-layout { grid-template-columns: 1fr; }
+  .cart-summary { position: static; }
+}
+@media (max-width: 650px) {
+  .topbar { height: 64px; padding: 0 13px; }
+  .topbar-right { gap: 9px; }
+  .week-chip { padding: 7px 8px; font-size: 9px; }
+  .avatar { width: 29px; height: 29px; }
+  .content-wrap { padding: 22px 13px 38px; }
+  .page-head { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
+  .page-actions { width: 100%; }
+  .page-actions .button { flex: 1; }
+  .hero-panel { grid-template-columns: 1fr; min-height: unset; }
+  .hero-copy { padding: 24px 22px 26px; }
+  .hero-art { min-height: 112px; }
+  .hero-art::before { width: 145px; height: 145px; right: 35px; top: -20px; }
+  .hero-art::after { width: 106px; height: 106px; right: 55px; top: 0; }
+  .plate { width: 95px; height: 95px; right: 61px; top: 5px; border-width: 6px; }
+  .plate-inner { width: 72px; height: 72px; }
+  .food-shape.one { width: 35px; height: 14px; left: 12px; top: 14px; }
+  .food-shape.two { width: 28px; height: 14px; left: 30px; top: 36px; }
+  .food-shape.three { width: 19px; height: 12px; left: 12px; top: 44px; }
+  .food-leaf { width: 15px; height: 9px; }.food-leaf.one { left: 36px; top: 9px; }.food-leaf.two { left: 9px; top: 30px; }
+  .metric-grid { gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 14px; }
+  .metric-card { min-height: 95px; padding: 12px 10px; }
+  .metric-top { font-size: 9px; gap: 5px; align-items: flex-start; }
+  .metric-icon { width: 24px; height: 24px; flex: 0 0 24px; }.metric-icon svg { width: 13px; height: 13px; }
+  .metric-value { font-size: 18px; margin-top: 11px; }
+  .metric-foot { font-size: 8px; }
+  .panel-pad { padding: 15px; }
+  .week-preview { gap: 4px; }
+  .day-preview { min-height: 102px; padding: 8px 5px; }
+  .day-name { font-size: 8px; }
+  .day-count { font-size: 7px; }
+  .mini-recipe-list { grid-template-columns: 1fr; }
+  .recipe-grid { grid-template-columns: 1fr; }
+  .recipe-cover { height: 165px; }
+  .day-panel-body { grid-template-columns: 1fr; }
+  .meal-slot { min-height: 88px; border-right: 0; border-bottom: 1px solid #f0f2ed; padding: 12px 15px; }
+  .meal-slot:last-child { border-bottom: 0; }
+  .check-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .form-grid, .form-grid.two-col { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 1; }
+  .ingredient-row { grid-template-columns: minmax(0,1.2fr) minmax(58px,.6fr) minmax(72px,.65fr) 28px; gap: 5px; }
+  .ingredient-row select, .ingredient-row input { font-size: 9px; padding: 0 6px; }
+  .modal { padding: 18px; }
+  .toolbar { align-items: stretch; }
+  .searchbox { max-width: none; flex-basis: 100%; }
+  .filter-select { flex: 1; }
+  .cart-row { padding: 11px 12px; gap: 9px; }
+  .cart-row-cost { min-width: 65px; }
+  .table-wrap { margin: 0 -15px; }
+  .data-table th, .data-table td { padding-left: 11px; padding-right: 11px; }
+}
+@media (max-width: 650px) {
+  .topbar { padding-left: max(13px, env(safe-area-inset-left)); padding-right: max(13px, env(safe-area-inset-right)); }
+  .content-wrap { padding-bottom: max(38px, env(safe-area-inset-bottom)); }
+  .modal { width: calc(100vw - 20px); max-width: 720px; max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px); margin: auto; }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions .button { min-height: 42px; }
+  .cart-row-cost { min-width: 58px; }
+  .small-action { width: 36px; height: 36px; }
+}
+@media (max-width: 380px) {
+  .breadcrumbs { gap: 6px; font-size: 10px; min-width: 0; }
+  .breadcrumbs span:first-child { display: none; }
+  .week-chip { display: none; }
+  .topbar-right { gap: 6px; }
+  .page-actions .button { min-width: 0; padding-left: 10px; padding-right: 10px; }
+  .metric-value { font-size: 16px; }
+}
+@media (hover: none) {
+  .recipe-card:hover { transform: none; box-shadow: none; }
+  .button:active, .nav-item:active { opacity: .82; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+
+/* Персонализация */
+.personalization-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr); gap:17px; align-items:start; }
+.personalization-main { min-width:0; }
+.appearance-panel { padding:21px; }
+.appearance-section-heading { display:flex; align-items:flex-start; gap:12px; margin-bottom:17px; }
+.appearance-section-heading h2 { margin:0 0 4px; font-size:15px; font-family:var(--display); }
+.appearance-section-heading p { margin:0; color:var(--muted); font-size:11px; line-height:1.55; }
+.appearance-section-icon { width:35px; height:35px; flex:0 0 35px; display:grid; place-items:center; border-radius:11px; background:var(--green-light); color:var(--green); font-size:19px; }
+.appearance-choice-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.appearance-choice { min-width:0; display:flex; align-items:center; gap:10px; text-align:left; border:1px solid var(--line); background:var(--surface-soft); color:var(--ink); border-radius:12px; padding:12px; transition:border-color .18s,background .18s; }
+.appearance-choice.selected { border-color:var(--green); background:var(--green-light); box-shadow:inset 0 0 0 1px var(--green); }
+.appearance-choice-icon { width:31px; height:31px; flex:0 0 31px; display:grid; place-items:center; border-radius:9px; background:var(--surface); color:var(--green); font-size:18px; }
+.appearance-choice-copy { flex:1; min-width:0; }
+.appearance-choice-copy strong,.appearance-choice-copy small { display:block; }
+.appearance-choice-copy strong { font-size:11px; }
+.appearance-choice-copy small { color:var(--muted); font-size:9px; line-height:1.4; margin-top:3px; }
+.appearance-radio { width:15px; height:15px; flex:0 0 15px; border:1px solid #aeb9af; border-radius:50%; position:relative; }
+.appearance-choice.selected .appearance-radio { border-color:var(--green); }
+.appearance-choice.selected .appearance-radio:after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--green); }
+.accent-palette { display:flex; gap:11px; flex-wrap:wrap; padding:2px 0 16px; }
+.accent-swatch { width:34px; height:34px; border:3px solid var(--surface); border-radius:50%; background:var(--swatch); box-shadow:0 0 0 1px var(--line); position:relative; }
+.accent-swatch.selected { box-shadow:0 0 0 2px var(--green); }
+.accent-swatch.selected:after { content:'✓'; color:white; text-shadow:0 1px 3px #333; font-size:15px; font-weight:800; position:absolute; inset:0; display:grid; place-items:center; }
+.custom-accent-row { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--line); padding-top:14px; }
+.custom-accent-label { display:flex; align-items:center; gap:10px; cursor:pointer; }
+.custom-accent-preview { width:30px; height:30px; border:1px solid var(--line); border-radius:9px; }
+.custom-accent-label strong,.custom-accent-label small { display:block; }
+.custom-accent-label strong { font-size:11px; }
+.custom-accent-label small { font-size:9px; color:var(--muted); margin-top:2px; }
+.custom-accent-control { display:flex; align-items:center; gap:8px; }
+.custom-accent-control input { width:43px; height:35px; padding:3px; border:1px solid var(--line); border-radius:9px; background:var(--surface); cursor:pointer; }
+.custom-accent-control code { color:var(--ink-soft); font-size:10px; }
+.appearance-options-grid { gap:16px; }
+.appearance-options-grid .field small { color:var(--muted); font-size:9px; line-height:1.45; }
+.appearance-reset-row { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:2px 0 0; }
+.appearance-reset-row span { color:var(--muted); font-size:10px; }
+.appearance-preview-panel { padding:21px; position:sticky; top:18px; }
+.preview-kicker { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.13em; margin-bottom:8px; }
+.appearance-preview-panel h2 { font-family:var(--display); font-size:17px; margin:0 0 5px; }
+.appearance-preview-panel > p { color:var(--muted); font-size:10px; line-height:1.55; margin:0 0 17px; }
+.mini-app-preview { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--surface-soft); }
+.mini-preview-top { height:43px; display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:11px; }
+.mini-preview-mark { width:23px; height:23px; border-radius:7px; display:grid; place-items:center; background:var(--green); color:white; font-size:11px; font-weight:800; }
+.mini-preview-dot { width:7px; height:7px; border-radius:50%; background:var(--green); margin-left:auto; }
+.mini-preview-content { padding:16px 14px 14px; color:var(--ink); }
+.mini-preview-content > small { color:var(--muted); font-size:8px; letter-spacing:.12em; font-weight:800; }
+.mini-preview-content h3 { font-family:var(--display); font-size:17px; margin:6px 0 3px; }
+.mini-preview-content p { color:var(--muted); font-size:9px; margin:0 0 14px; }
+.mini-preview-progress { height:6px; border-radius:99px; overflow:hidden; background:var(--line); }
+.mini-preview-progress i { display:block; height:100%; width:71%; border-radius:inherit; background:var(--green); }
+.mini-preview-row { display:flex; justify-content:space-between; gap:8px; margin-top:12px; font-size:9px; color:var(--muted); }
+.mini-preview-row strong { color:var(--ink); }
+.mini-preview-actions { display:flex; gap:7px; margin-top:14px; }
+.mini-preview-primary,.mini-preview-secondary { display:inline-flex; align-items:center; justify-content:center; min-height:31px; border-radius:8px; padding:0 9px; font-size:8px; font-weight:800; }
+.mini-preview-primary { background:var(--green); color:white; }
+.mini-preview-secondary { background:var(--green-light); color:var(--green-dark); }
+.preview-note { display:flex; align-items:flex-start; gap:8px; color:var(--muted); font-size:9px; line-height:1.5; margin-top:14px; }
+.preview-note span { color:var(--green); font-weight:900; }
+body[data-density="compact"] .content-wrap { padding-top:24px; }
+body[data-density="compact"] .panel-pad, body[data-density="compact"] .settings-section { padding:15px; }
+body[data-density="compact"] .metric-card { min-height:94px; padding:13px 15px; }
+body[data-density="compact"] .nav-item { min-height:39px; }
+body[data-density="compact"] .recipe-card-body { padding:11px; }
+body[data-font-size="small"] { font-size:14px; }
+body[data-font-size="large"] { font-size:16px; }
+body[data-font-size="large"] .nav-item, body[data-font-size="large"] .button, body[data-font-size="large"] .field input, body[data-font-size="large"] .field select { font-size:13px; }
+body[data-font-size="small"] .nav-item, body[data-font-size="small"] .button { font-size:11px; }
+body[data-corners="classic"] { --radius:13px; }
+body[data-corners="sharp"] { --radius:7px; }
+body[data-corners="classic"] .button, body[data-corners="classic"] .nav-item, body[data-corners="classic"] .field input, body[data-corners="classic"] .field select, body[data-corners="classic"] .panel { border-radius:var(--radius); }
+body[data-corners="sharp"] .button, body[data-corners="sharp"] .nav-item, body[data-corners="sharp"] .field input, body[data-corners="sharp"] .field select, body[data-corners="sharp"] .panel, body[data-corners="sharp"] .recipe-card { border-radius:var(--radius); }
+body[data-motion="reduced"] *, body[data-motion="reduced"] *::before, body[data-motion="reduced"] *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+
+/* Тёмная тема — все основные области и поля */
+body[data-theme="dark"] {
+  --bg:#141b16; --surface:#1d2821; --surface-soft:#222f27; --ink:#e7eee8; --ink-soft:#bdc9bf; --muted:#91a096; --line:#35443a;
+  --green-light:color-mix(in srgb, var(--green) 22%, #1d2821);
+  color-scheme:dark;
+  background:var(--bg); color:var(--ink);
+}
+body[data-theme="dark"] .sidebar, body[data-theme="dark"] .topbar, body[data-theme="dark"] .modal,
+body[data-theme="dark"] .panel, body[data-theme="dark"] .metric-card, body[data-theme="dark"] .recipe-card,
+body[data-theme="dark"] .cart-summary, body[data-theme="dark"] .appearance-preview-panel { background:var(--surface); color:var(--ink); border-color:var(--line); }
+body[data-theme="dark"] .topbar { background:rgba(29,40,33,.94); }
+body[data-theme="dark"] .nav-item { color:#b9c6bc; }
+body[data-theme="dark"] .nav-item:hover { background:#28372d; color:#f0f5f0; }
+body[data-theme="dark"] .nav-item.active { background:color-mix(in srgb,var(--green) 24%, #1d2821); color:#e7f2e8; }
+body[data-theme="dark"] .sidebar-tip, body[data-theme="dark"] .alert-note, body[data-theme="dark"] .budget-top,
+body[data-theme="dark"] .day-preview, body[data-theme="dark"] .check-option, body[data-theme="dark"] .store-row,
+body[data-theme="dark"] .choose-recipe-item { background:var(--surface-soft); color:var(--ink-soft); border-color:var(--line); }
+body[data-theme="dark"] .week-chip, body[data-theme="dark"] .button-quiet, body[data-theme="dark"] .icon-button,
+body[data-theme="dark"] .ingredient-row select, body[data-theme="dark"] .ingredient-row input,
+body[data-theme="dark"] .store-add input, body[data-theme="dark"] .field input, body[data-theme="dark"] .field select,
+body[data-theme="dark"] .field textarea, body[data-theme="dark"] .choose-recipe-item { background:#202c24; color:var(--ink); border-color:var(--line); }
+body[data-theme="dark"] .button-secondary { background:color-mix(in srgb,var(--green) 22%, #1d2821); color:#dcebdd; border-color:transparent; }
+body[data-theme="dark"] .button-quiet:hover, body[data-theme="dark"] .icon-button:hover { background:#29372e; color:var(--ink); }
+body[data-theme="dark"] .hero-panel { background:color-mix(in srgb,var(--green) 25%, #1d2821); }
+body[data-theme="dark"] .hero-copy h1, body[data-theme="dark"] .metric-value, body[data-theme="dark"] .cart-name,
+body[data-theme="dark"] .cart-row-cost strong, body[data-theme="dark"] .cart-summary-line strong,
+body[data-theme="dark"] .cart-summary-total strong, body[data-theme="dark"] .meal-slot h3,
+body[data-theme="dark"] .data-table strong, body[data-theme="dark"] .recipe-card-body h3,
+body[data-theme="dark"] .breadcrumbs strong, body[data-theme="dark"] .panel-head h2,
+body[data-theme="dark"] .settings-section h2, body[data-theme="dark"] .appearance-section-heading h2,
+body[data-theme="dark"] .appearance-preview-panel h2 { color:var(--ink); }
+body[data-theme="dark"] .hero-copy p, body[data-theme="dark"] .hero-kicker, body[data-theme="dark"] .page-description,
+body[data-theme="dark"] .metric-top, body[data-theme="dark"] .metric-foot, body[data-theme="dark"] .panel-head p,
+body[data-theme="dark"] .recipe-card-body p, body[data-theme="dark"] .recipe-card-meta,
+body[data-theme="dark"] .cart-detail, body[data-theme="dark"] .cart-summary-line,
+body[data-theme="dark"] .cart-summary p, body[data-theme="dark"] .settings-section > p,
+body[data-theme="dark"] .field > span, body[data-theme="dark"] .field small,
+body[data-theme="dark"] .sidebar-tip p, body[data-theme="dark"] .breadcrumbs { color:var(--muted); }
+body[data-theme="dark"] .data-table th { background:#202c24; color:var(--muted); border-color:var(--line); }
+body[data-theme="dark"] .data-table td, body[data-theme="dark"] .cart-row, body[data-theme="dark"] .meal-slot,
+body[data-theme="dark"] .recipe-card-meta { border-color:var(--line); color:var(--ink-soft); }
+body[data-theme="dark"] .day-preview.today { background:color-mix(in srgb,var(--green) 20%, #1d2821); border-color:var(--green); }
+body[data-theme="dark"] .day-name, body[data-theme="dark"] .meal-slot-label, body[data-theme="dark"] .cart-group-title { color:var(--muted); }
+body[data-theme="dark"] .button-primary { background:var(--green); color:#fff; }
+body[data-theme="dark"] .callout { background:#382d20; border-color:#59462c; color:#e3c28f; }
+body[data-theme="dark"] .modal::backdrop { background:rgba(0,0,0,.62); }
+body[data-theme="dark"] .toast { background:#23382a; }
+body[data-theme="dark"] .appearance-choice { background:var(--surface-soft); color:var(--ink); border-color:var(--line); }
+body[data-theme="dark"] .appearance-choice.selected { background:var(--green-light); border-color:var(--green); }
+body[data-theme="dark"] .appearance-choice-icon { background:#19231d; }
+body[data-theme="dark"] .custom-accent-control code { color:var(--ink-soft); }
+body[data-theme="dark"] .mini-app-preview { background:#18221b; }
+body[data-theme="dark"] .mini-preview-top { background:#202c24; border-color:var(--line); color:var(--ink); }
+body[data-theme="dark"] .mini-preview-content { color:var(--ink); }
+body[data-theme="dark"] .mini-preview-row strong { color:var(--ink); }
+body[data-theme="dark"] .status-pill { background:#203428; color:#b7d9bb; }
+@media (max-width: 1000px) {
+  .personalization-layout { grid-template-columns:1fr; }
+  .appearance-preview-panel { position:static; }
+}
+@media (max-width: 680px) {
+  .appearance-choice-list { grid-template-columns:1fr; }
+  .appearance-choice { padding:10px 11px; }
+  .appearance-options-grid { grid-template-columns:1fr; }
+  .custom-accent-row { align-items:flex-start; }
+  .personalization-layout { gap:12px; }
+}
+
+
+/* Visual consistency update: readable surfaces in both themes */
+:root {
+  --surface-raised: #ffffff;
+  --surface-muted: #f7f9f5;
+  --text-strong: #293a30;
+  --text-body: #58675d;
+}
+body[data-theme="dark"] {
+  --bg: #111914;
+  --surface: #1a251e;
+  --surface-soft: #202d25;
+  --surface-raised: #243229;
+  --surface-muted: #1d2a22;
+  --ink: #edf3ee;
+  --ink-soft: #c2cec5;
+  --muted: #9ba99f;
+  --text-strong: #edf3ee;
+  --text-body: #c2cec5;
+  --line: #35453b;
+  --green-light: color-mix(in srgb, var(--green) 21%, #1a251e);
+  --shadow: 0 14px 36px rgba(0,0,0,.18);
+  color-scheme: dark;
+}
+
+/* Weekly menu — this was the main contrast failure in the screenshots. */
+.day-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: 0 5px 18px rgba(33,50,39,.035);
+}
+.day-panel-head {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 19px;
+}
+.day-panel-head strong { color: var(--ink); font-size: 13px; }
+.day-panel-head small { color: var(--muted); }
+.meal-slot { color: var(--ink-soft); border-right-color: var(--line); }
+.meal-slot-label { color: var(--muted); letter-spacing: .025em; }
+.meal-slot h3 { color: var(--text-strong); font-size: 12px; line-height: 1.45; }
+.meal-slot p { color: var(--muted); line-height: 1.5; }
+.meal-slot-actions { gap: 13px; flex-wrap: wrap; }
+.slot-action { color: var(--green); }
+.slot-action:hover { color: var(--ink); }
+.slot-empty { color: var(--muted); }
+
+/* Surfaces, controls and secondary text share the same color system. */
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .topbar,
+body[data-theme="dark"] .panel,
+body[data-theme="dark"] .metric-card,
+body[data-theme="dark"] .recipe-card,
+body[data-theme="dark"] .day-panel,
+body[data-theme="dark"] .modal,
+body[data-theme="dark"] .cart-summary,
+body[data-theme="dark"] .appearance-preview-panel {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .topbar { background: rgba(26,37,30,.96); }
+body[data-theme="dark"] .day-panel-head,
+body[data-theme="dark"] .budget-top,
+body[data-theme="dark"] .data-table th,
+body[data-theme="dark"] .check-option,
+body[data-theme="dark"] .store-row,
+body[data-theme="dark"] .choose-recipe-item,
+body[data-theme="dark"] .mini-recipe {
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .day-panel-head strong,
+body[data-theme="dark"] .meal-slot h3,
+body[data-theme="dark"] .cart-name,
+body[data-theme="dark"] .cart-row-cost strong,
+body[data-theme="dark"] .cart-summary-line strong,
+body[data-theme="dark"] .cart-summary-total strong,
+body[data-theme="dark"] .data-table strong,
+body[data-theme="dark"] .recipe-card-body h3,
+body[data-theme="dark"] .mini-recipe-title,
+body[data-theme="dark"] .empty-state h3,
+body[data-theme="dark"] .metric-value,
+body[data-theme="dark"] .breadcrumbs strong,
+body[data-theme="dark"] .panel-head h2,
+body[data-theme="dark"] .settings-section h2,
+body[data-theme="dark"] .appearance-section-heading h2,
+body[data-theme="dark"] .appearance-preview-panel h2,
+body[data-theme="dark"] .budget-total strong {
+  color: var(--ink);
+}
+body[data-theme="dark"] .meal-slot p,
+body[data-theme="dark"] .meal-slot-label,
+body[data-theme="dark"] .day-panel-head small,
+body[data-theme="dark"] .slot-empty,
+body[data-theme="dark"] .slot-action,
+body[data-theme="dark"] .day-name,
+body[data-theme="dark"] .day-count,
+body[data-theme="dark"] .cart-group-title,
+body[data-theme="dark"] .cart-detail,
+body[data-theme="dark"] .cart-row-cost small,
+body[data-theme="dark"] .metric-top,
+body[data-theme="dark"] .metric-foot,
+body[data-theme="dark"] .page-description,
+body[data-theme="dark"] .eyebrow,
+body[data-theme="dark"] .nav-label,
+body[data-theme="dark"] .breadcrumbs,
+body[data-theme="dark"] .panel-head p,
+body[data-theme="dark"] .recipe-card-body p,
+body[data-theme="dark"] .recipe-card-meta,
+body[data-theme="dark"] .mini-recipe-meta,
+body[data-theme="dark"] .settings-section > p,
+body[data-theme="dark"] .field > span,
+body[data-theme="dark"] .field small,
+body[data-theme="dark"] .cart-summary-line,
+body[data-theme="dark"] .cart-summary p {
+  color: var(--muted);
+}
+body[data-theme="dark"] .meal-slot { border-color: var(--line); }
+body[data-theme="dark"] .slot-action { color: color-mix(in srgb, var(--green) 72%, white); }
+body[data-theme="dark"] .slot-action:hover { color: var(--ink); }
+body[data-theme="dark"] .week-chip,
+body[data-theme="dark"] .button-quiet,
+body[data-theme="dark"] .icon-button,
+body[data-theme="dark"] .small-action,
+body[data-theme="dark"] .searchbox input,
+body[data-theme="dark"] .filter-select,
+body[data-theme="dark"] .field input,
+body[data-theme="dark"] .field select,
+body[data-theme="dark"] .field textarea,
+body[data-theme="dark"] .ingredient-row select,
+body[data-theme="dark"] .ingredient-row input,
+body[data-theme="dark"] .store-add input {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-theme="dark"] input::placeholder,
+body[data-theme="dark"] textarea::placeholder { color: #829287; }
+body[data-theme="dark"] .button-quiet:hover,
+body[data-theme="dark"] .icon-button:hover,
+body[data-theme="dark"] .small-action:hover { background: #2a3a30; color: var(--ink); }
+body[data-theme="dark"] .nav-item { color: var(--ink-soft); }
+body[data-theme="dark"] .nav-item:hover { background: var(--surface-soft); color: var(--ink); }
+body[data-theme="dark"] .nav-item.active {
+  background: color-mix(in srgb, var(--green) 24%, var(--surface));
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--green);
+}
+body[data-theme="dark"] .sidebar-tip,
+body[data-theme="dark"] .alert-note,
+body[data-theme="dark"] .budget-top,
+body[data-theme="dark"] .day-preview,
+body[data-theme="dark"] .check-option,
+body[data-theme="dark"] .store-row,
+body[data-theme="dark"] .choose-recipe-item {
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .sidebar-tip p { color: var(--muted); }
+body[data-theme="dark"] .day-preview.today {
+  background: color-mix(in srgb, var(--green) 18%, var(--surface));
+  border-color: color-mix(in srgb, var(--green) 65%, var(--line));
+}
+body[data-theme="dark"] .metric-icon,
+body[data-theme="dark"] .empty-illustration,
+body[data-theme="dark"] .recipe-thumb,
+body[data-theme="dark"] .product-mini-image,
+body[data-theme="dark"] .appearance-section-icon {
+  background: color-mix(in srgb, var(--green) 17%, var(--surface));
+  color: color-mix(in srgb, var(--green) 55%, white);
+}
+body[data-theme="dark"] .mini-recipe { border-color: var(--line); }
+body[data-theme="dark"] .recipe-cover { background: linear-gradient(135deg,#26362b,#352e25); }
+body[data-theme="dark"] .meal-tag,
+body[data-theme="dark"] .favorite-button { background: rgba(24,36,28,.92); color: var(--ink-soft); }
+body[data-theme="dark"] .recipe-card-meta,
+body[data-theme="dark"] .data-table td,
+body[data-theme="dark"] .cart-row,
+body[data-theme="dark"] .meal-slot { border-color: var(--line); }
+body[data-theme="dark"] .data-table td { color: var(--ink-soft); }
+body[data-theme="dark"] .status-pill { background: color-mix(in srgb, var(--green) 22%, var(--surface)); color: var(--ink-soft); }
+body[data-theme="dark"] .status-pill.warning { background: #463522; color: #f1cc93; }
+body[data-theme="dark"] .status-pill.muted { background: #2a3730; color: var(--muted); }
+body[data-theme="dark"] .button-secondary { background: color-mix(in srgb, var(--green) 20%, var(--surface)); color: var(--ink); border-color: var(--line); }
+body[data-theme="dark"] .button-danger { background: #3a2523; border-color: #5b3935; color: #f0aaa2; }
+body[data-theme="dark"] .callout { background: #382d20; border-color: #59462c; color: #e3c28f; }
+body[data-theme="dark"] .budget-progress { background: #35433a; }
+body[data-theme="dark"] .budget-progress span { background: color-mix(in srgb, var(--green) 70%, #b8d5b9); }
+body[data-theme="dark"] .topbar .mobile-menu { color: var(--ink); }
+body[data-theme="dark"] .week-chip { color: var(--ink-soft); }
+body[data-theme="dark"] .nav-count { background: color-mix(in srgb, var(--green) 24%, var(--surface)); color: var(--ink); }
+body[data-theme="dark"] .appearance-choice { background: var(--surface-soft); color: var(--ink); border-color: var(--line); }
+body[data-theme="dark"] .appearance-choice.selected { background: color-mix(in srgb, var(--green) 22%, var(--surface)); border-color: var(--green); }
+body[data-theme="dark"] .appearance-choice-icon { background: var(--surface-raised); color: var(--green); }
+body[data-theme="dark"] .custom-accent-control code { color: var(--ink-soft); }
+body[data-theme="dark"] .mini-app-preview { background: var(--surface-muted); border-color: var(--line); }
+body[data-theme="dark"] .mini-preview-top { background: var(--surface-raised); border-color: var(--line); color: var(--ink); }
+body[data-theme="dark"] .mini-preview-content { color: var(--ink); }
+body[data-theme="dark"] .mini-preview-row strong { color: var(--ink); }
+body[data-theme="dark"] .modal-actions { border-color: var(--line); }
+body[data-theme="dark"] .ingredient-remove { background: #3a2926; color: #f0aaa2; }
+body[data-theme="dark"] .switch-track { background: #3a4b40; }
+body[data-theme="dark"] .switch-field { color: var(--ink-soft); }
+body[data-theme="dark"] .toast { background: #294434; color: #f2f7f2; }
+body[data-theme="dark"] .sidebar-footer { border-color: var(--line); color: var(--muted); }
+body[data-theme="dark"] .status-dot { box-shadow: 0 0 0 3px #294133; }
+
+/* Light theme receives the same consistent surface hierarchy. */
+body[data-theme="light"] .day-panel { background: #fff; }
+body[data-theme="light"] .day-panel-head { background: #f7f9f5; }
+body[data-theme="light"] .meal-slot { border-color: #edf0e9; }
+body[data-theme="light"] .meal-slot h3 { color: #34463a; }
+body[data-theme="light"] .slot-action { color: var(--green); }
+
+/* Make the weekly cards breathe without wasting vertical space. */
+.day-panel-head { min-height: 61px; }
+.meal-slot { min-height: 118px; padding: 15px 17px; }
+@media (max-width: 650px) {
+  .meal-slot { min-height: 88px; padding: 13px 15px; }
+  .day-panel-head { min-height: 56px; padding: 12px 15px; }
+}
+
+
+
+/* Accent is a full dark-theme tint, not just a button color. */
+:root {
+  --accent-soft: color-mix(in srgb, var(--green) 12%, var(--surface));
+  --accent-mid: color-mix(in srgb, var(--green) 22%, var(--surface));
+  --accent-line: color-mix(in srgb, var(--green) 38%, var(--line));
+}
+body[data-theme="dark"] {
+  --bg: color-mix(in srgb, var(--green) 24%, #0b100d);
+  --surface: color-mix(in srgb, var(--green) 28%, #111914);
+  --surface-soft: color-mix(in srgb, var(--green) 34%, #17211b);
+  --surface-raised: color-mix(in srgb, var(--green) 38%, #1b271f);
+  --surface-muted: color-mix(in srgb, var(--green) 30%, #141e18);
+  --line: color-mix(in srgb, var(--green) 34%, #29352d);
+  --green-dark: color-mix(in srgb, var(--green) 72%, #050907);
+  --green-light: color-mix(in srgb, var(--green) 31%, #17221b);
+  --accent-soft: color-mix(in srgb, var(--green) 24%, var(--surface));
+  --accent-mid: color-mix(in srgb, var(--green) 38%, var(--surface));
+  --accent-line: color-mix(in srgb, var(--green) 54%, var(--line));
+  --shadow: 0 16px 42px rgba(0,0,0,.24);
+  color-scheme: dark;
+}
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .topbar,
+body[data-theme="dark"] .panel,
+body[data-theme="dark"] .metric-card,
+body[data-theme="dark"] .recipe-card,
+body[data-theme="dark"] .day-panel,
+body[data-theme="dark"] .modal,
+body[data-theme="dark"] .cart-summary,
+body[data-theme="dark"] .appearance-preview-panel {
+  background: var(--surface);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .topbar { background: color-mix(in srgb, var(--green) 29%, #111914); }
+body[data-theme="dark"] .day-panel-head,
+body[data-theme="dark"] .budget-top,
+body[data-theme="dark"] .data-table th,
+body[data-theme="dark"] .check-option,
+body[data-theme="dark"] .store-row,
+body[data-theme="dark"] .choose-recipe-item,
+body[data-theme="dark"] .mini-recipe,
+body[data-theme="dark"] .sidebar-tip,
+body[data-theme="dark"] .alert-note,
+body[data-theme="dark"] .budget-lines,
+body[data-theme="dark"] .recipe-cost-summary,
+body[data-theme="dark"] .recipe-detail-note {
+  background: var(--surface-soft);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .nav-item { color: var(--ink-soft); }
+body[data-theme="dark"] .nav-item:hover { background: var(--accent-soft); color: var(--ink); }
+body[data-theme="dark"] .nav-item.active {
+  color: #fff;
+  background: color-mix(in srgb, var(--green) 62%, #101812);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--green) 72%, white);
+}
+body[data-theme="dark"] .button-primary {
+  background: color-mix(in srgb, var(--green) 84%, #07100b);
+  border-color: color-mix(in srgb, var(--green) 72%, #07100b);
+  color: #fff;
+}
+body[data-theme="dark"] .button-primary:hover { background: var(--green); }
+body[data-theme="dark"] .button-secondary,
+body[data-theme="dark"] .appearance-choice.selected,
+body[data-theme="dark"] .status-pill,
+body[data-theme="dark"] .recipe-cost-badge {
+  background: var(--accent-mid);
+  border-color: var(--accent-line);
+  color: var(--ink);
+}
+body[data-theme="dark"] .hero-panel {
+  background: color-mix(in srgb, var(--green) 33%, #142018);
+  border: 1px solid var(--accent-line);
+}
+body[data-theme="dark"] .hero-copy h1,
+body[data-theme="dark"] .hero-copy p,
+body[data-theme="dark"] .hero-kicker { color: var(--ink); }
+body[data-theme="dark"] .hero-art::before { background: color-mix(in srgb, var(--green) 42%, #26382c); }
+body[data-theme="dark"] .hero-art::after { background: color-mix(in srgb, var(--green) 20%, #332c22); }
+body[data-theme="dark"] .metric-icon,
+body[data-theme="dark"] .appearance-section-icon,
+body[data-theme="dark"] .appearance-choice-icon {
+  background: var(--accent-mid);
+  color: color-mix(in srgb, var(--green) 62%, white);
+}
+body[data-theme="dark"] .budget-progress span { background: var(--green); }
+body[data-theme="dark"] .status-pill.muted { background: var(--surface-raised); color: var(--ink-soft); }
+body[data-theme="dark"] .appearance-choice { background: var(--surface-soft); border-color: var(--line); }
+body[data-theme="dark"] .appearance-choice.selected { box-shadow: inset 0 0 0 1px var(--green); }
+body[data-theme="dark"] .slot-action,
+body[data-theme="dark"] .text-button,
+body[data-theme="dark"] .recipe-detail-link { color: color-mix(in srgb, var(--green) 72%, white); }
+body[data-theme="dark"] .slot-action:hover,
+body[data-theme="dark"] .recipe-detail-link:hover { color: var(--ink); }
+body[data-theme="dark"] .field input,
+body[data-theme="dark"] .field select,
+body[data-theme="dark"] .field textarea,
+body[data-theme="dark"] .ingredient-row select,
+body[data-theme="dark"] .ingredient-row input,
+body[data-theme="dark"] .store-add input,
+body[data-theme="dark"] .searchbox input,
+body[data-theme="dark"] .filter-select,
+body[data-theme="dark"] .small-action,
+body[data-theme="dark"] .button-quiet,
+body[data-theme="dark"] .icon-button {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .recipe-card-meta,
+body[data-theme="dark"] .meal-slot,
+body[data-theme="dark"] .data-table td,
+body[data-theme="dark"] .cart-row,
+body[data-theme="dark"] .modal-actions { border-color: var(--line); }
+body[data-theme="dark"] .recipe-cost-value,
+body[data-theme="dark"] .meal-slot-cost { color: color-mix(in srgb, var(--green) 70%, white); }
+body[data-theme="dark"] .recipe-detail-cover { background: var(--surface-raised); }
+body[data-theme="light"] .nav-item.active { background: color-mix(in srgb, var(--green) 13%, white); color: var(--green-dark); }
+body[data-theme="light"] .meal-slot-cost,
+body[data-theme="light"] .recipe-cost-value { color: var(--green-dark); }
+
+/* Recipe prices and detail view. */
+.mini-recipe { cursor:pointer; transition:background .18s,border-color .18s; }
+.mini-recipe:hover { border-color:var(--accent-line); background:var(--accent-soft); }
+.mini-recipe-copy { flex:1; min-width:0; }
+.mini-recipe-price { color:var(--green); font-size:11px; white-space:nowrap; }
+body[data-theme="dark"] .mini-recipe-price { color:color-mix(in srgb,var(--green) 70%,white); }
+
+.meal-slot-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:9px; margin:0 0 5px; }
+.meal-recipe-button { border:0; background:transparent; color:var(--ink); padding:0; text-align:left; min-width:0; cursor:pointer; }
+.meal-recipe-button h3 { margin:0; color:var(--text-strong); font-size:12px; line-height:1.42; }
+.meal-recipe-button:hover h3 { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+.meal-slot-cost { flex:0 0 auto; color:var(--green); font-size:11px; font-weight:800; white-space:nowrap; }
+.meal-slot-cost small { display:block; font-size:8px; color:var(--muted); font-weight:600; text-align:right; }
+.recipe-card { cursor:pointer; }
+.recipe-card:focus-visible { outline:3px solid color-mix(in srgb,var(--green) 42%,transparent); outline-offset:3px; }
+.recipe-price-line { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0 2px; }
+.recipe-cost-badge { display:inline-flex; align-items:center; padding:5px 8px; border-radius:8px; background:var(--green-light); color:var(--green-dark); font-size:11px; font-weight:800; }
+.recipe-cost-badge.unknown { background:var(--surface-soft); color:var(--muted); }
+.recipe-detail-modal { width:min(94vw, 860px); }
+.recipe-detail-hero { display:grid; grid-template-columns: minmax(150px, .7fr) minmax(0,1.3fr); gap:20px; align-items:stretch; margin-bottom:18px; }
+.recipe-detail-cover { min-height:170px; overflow:hidden; border-radius:14px; background:var(--surface-soft); display:grid; place-items:center; color:var(--muted); }
+.recipe-detail-cover img { width:100%; height:100%; min-height:170px; max-height:220px; object-fit:cover; }
+.recipe-detail-cover svg { width:46px; height:46px; }
+.recipe-detail-heading { display:flex; flex-direction:column; justify-content:center; min-width:0; }
+.recipe-detail-heading h2 { font-family:var(--display); font-size:clamp(22px,3vw,30px); letter-spacing:-.04em; line-height:1.15; margin:0 0 8px; color:var(--ink); }
+.recipe-detail-heading p { color:var(--muted); font-size:12px; line-height:1.6; margin:0 0 12px; }
+.recipe-detail-meta { display:flex; flex-wrap:wrap; gap:8px; color:var(--muted); font-size:10px; }
+.recipe-detail-meta span { padding:5px 8px; border-radius:7px; background:var(--surface-soft); }
+.recipe-cost-summary { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:15px 17px; border:1px solid var(--accent-line); border-radius:13px; background:var(--accent-soft); margin:16px 0; }
+.recipe-cost-summary strong { display:block; font-size:20px; color:var(--ink); }
+.recipe-cost-summary small { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
+.recipe-cost-per-serving { text-align:right; }
+.recipe-cost-per-serving strong { color:var(--green); font-size:17px; }
+.recipe-detail-section { margin-top:20px; }
+.recipe-detail-section h3 { font-family:var(--display); font-size:15px; margin:0 0 10px; color:var(--ink); }
+.ingredient-cost-list { display:grid; gap:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.ingredient-cost-head, .ingredient-cost-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(80px,.65fr) minmax(115px,.9fr) minmax(90px,.6fr); gap:10px; align-items:center; padding:11px 13px; }
+.ingredient-cost-head { background:var(--surface-soft); color:var(--muted); font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+.ingredient-cost-row { border-top:1px solid var(--line); font-size:11px; color:var(--ink-soft); }
+.ingredient-cost-name strong { display:block; color:var(--ink); font-size:11px; }
+.ingredient-cost-name small, .ingredient-cost-pack small { display:block; color:var(--muted); font-size:9px; margin-top:3px; line-height:1.4; }
+.ingredient-cost-value { font-weight:800; color:var(--green); text-align:right; white-space:nowrap; }
+.ingredient-cost-value.unknown { color:var(--muted); font-weight:600; }
+.recipe-detail-note { border:1px solid var(--line); border-radius:10px; padding:11px 13px; margin-top:12px; color:var(--muted); font-size:10px; line-height:1.55; }
+.recipe-step-list { margin:0; padding:0 0 0 22px; display:grid; gap:9px; }
+.recipe-step-list li { padding-left:4px; color:var(--ink-soft); font-size:12px; line-height:1.55; }
+.recipe-step-list li::marker { color:var(--green); font-weight:800; }
+.recipe-detail-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.recipe-detail-tags span { padding:5px 8px; border-radius:7px; background:var(--surface-soft); color:var(--muted); font-size:9px; }
+.recipe-detail-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:16px; margin-top:20px; border-top:1px solid var(--line); }
+@media (max-width:650px) {
+  .recipe-detail-hero { grid-template-columns:1fr; gap:13px; }
+  .recipe-detail-cover, .recipe-detail-cover img { min-height:145px; max-height:190px; }
+  .recipe-cost-summary { align-items:flex-start; }
+  .ingredient-cost-head { display:none; }
+  .ingredient-cost-row { grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; padding:11px; }
+  .ingredient-cost-pack { grid-column:1; }
+  .ingredient-cost-value { grid-column:2; grid-row:1 / span 2; }
+  .meal-slot-title-row { align-items:center; }
+}
+
+</style>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 6.5c5.8 0 10.1 3.8 10.1 9.2 0 5.2-4.1 9.1-9.2 9.1-.6-7.9-1.6-12.1-.9-18.3Z"/><path d="M12.1 23.7c2.8-6.1 6.4-10.3 12.4-14.2"/></svg></div>
+        <div><div class="brand-name">лист</div><div class="brand-caption">планировщик питания</div></div>
+      </div>
+      <div class="nav-label">ПЛАНИРОВАНИЕ</div>
+      <nav class="main-nav" aria-label="Главная навигация">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon" data-icon="home"></span><span>Обзор</span></button>
+        <button class="nav-item" data-view="menu"><span class="nav-icon" data-icon="calendar"></span><span>Меню недели</span><span class="nav-count" id="nav-meals">0</span></button>
+        <button class="nav-item" data-view="recipes"><span class="nav-icon" data-icon="book"></span><span>Рецепты</span></button>
+        <button class="nav-item" data-view="cart"><span class="nav-icon" data-icon="basket"></span><span>Список покупок</span><span class="nav-count" id="nav-cart">0</span></button>
+      </nav>
+      <div class="nav-label second-label">МОИ ПРОДУКТЫ</div>
+      <nav class="main-nav" aria-label="Продукты">
+        <button class="nav-item" data-view="pantry"><span class="nav-icon" data-icon="archive"></span><span>Запасы дома</span></button>
+        <button class="nav-item" data-view="products"><span class="nav-icon" data-icon="package"></span><span>Каталог продуктов</span></button>
+      </nav>
+      <div class="nav-label second-label">ВНЕШНИЙ ВИД</div>
+      <nav class="main-nav" aria-label="Персонализация">
+        <button class="nav-item" data-view="personalization"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="16" cy="8.5" r="1"/></svg></span><span>Персонализация</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-tip">
+        <div class="tip-icon" data-icon="leaf"></div>
+        <div class="tip-title">Меньше лишнего</div>
+        <p>Планируйте блюда из того, что уже есть дома.</p>
+      </div>
+      <button class="nav-item settings-link" data-view="settings"><span class="nav-icon" data-icon="settings"></span><span>Настройки</span></button>
+      <div class="sidebar-footer"><span class="status-dot"></span><span>Данные хранятся в этом браузере</span></div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button>
+        <div class="breadcrumbs"><span>Мой дом</span><span class="crumb-sep">/</span><strong id="top-title">Обзор</strong></div>
+        <div class="topbar-right">
+          <button class="button button-quiet button-small install-app-button" id="install-app" type="button" aria-label="Установить приложение на устройство">Установка</button>
+          <div class="week-chip"><span data-icon="calendar-small"></span><span id="week-range">Эта неделя</span></div>
+          <div class="avatar">М</div>
+        </div>
+      </header>
+      <div id="app-content" class="content-wrap" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <dialog id="recipe-dialog" class="modal modal-wide">
+    <form id="recipe-form" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">ВАША КОЛЛЕКЦИЯ</div><h2 id="recipe-dialog-title">Новый рецепт</h2></div><button type="button" class="icon-button" data-close="recipe-dialog" aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <input type="hidden" name="id">
+      <div class="form-grid two-col">
+        <label class="field span-2"><span>Название блюда</span><input name="name" required maxlength="100" placeholder="Например, запечённая курица"></label>
+        <label class="field span-2"><span>Короткое описание</span><textarea name="description" rows="2" placeholder="Что делает это блюдо особенным?"></textarea></label>
+        <label class="field"><span>Приём пищи</span><select name="meal_type"><option value="breakfast">Завтрак</option><option value="lunch">Обед</option><option value="dinner">Ужин</option></select></label>
+        <label class="field"><span>Порций по рецепту</span><input name="servings" type="number" min="1" max="100" value="2" required></label>
+        <label class="field"><span>Подготовка, мин</span><input name="prep_time" type="number" min="0" value="10"></label>
+        <label class="field"><span>Приготовление, мин</span><input name="cook_time" type="number" min="0" value="20"></label>
+        <label class="field span-2"><span>Фото блюда · ссылка или загрузка</span><div class="inline-field"><input name="image_url" placeholder="https://… или загрузите файл"><input type="file" id="recipe-image-file" accept="image/png,image/jpeg,image/webp,image/gif" class="file-input"></div></label>
+      </div>
+      <div class="form-section-title"><h3>Ингредиенты</h3><button type="button" class="text-button" id="add-ingredient"><span data-icon="plus"></span> Добавить ингредиент</button></div>
+      <div id="recipe-ingredients" class="ingredient-editor"></div>
+      <div class="form-grid two-col form-bottom-grid">
+        <label class="field span-2"><span>Техника</span><div class="check-grid" id="recipe-equipment"></div></label>
+        <label class="field span-2"><span>Шаги приготовления · каждый с новой строки</span><textarea name="steps" rows="4" placeholder="Подготовьте ингредиенты…&#10;Обжарьте до золотистой корочки…"></textarea></label>
+        <label class="field span-2"><span>Аллергены и предупреждения · через запятую</span><input name="allergens" placeholder="например, молоко, яйца, глютен"></label>
+        <label class="switch-field span-2"><input type="checkbox" name="favorite"><span class="switch-track"></span><span>Добавить в избранное</span></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" data-close="recipe-dialog">Отмена</button><button type="submit" class="button button-primary">Сохранить рецепт</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="recipe-detail-dialog" class="modal modal-wide recipe-detail-modal" aria-labelledby="recipe-detail-title">
+    <div id="recipe-detail-content"></div>
+  </dialog>
+
+  <dialog id="product-dialog" class="modal">
+    <form id="product-form" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">КАТАЛОГ</div><h2 id="product-dialog-title">Новый продукт</h2></div><button type="button" class="icon-button" data-close="product-dialog" aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <input type="hidden" name="id">
+      <div class="form-grid two-col">
+        <label class="field span-2"><span>Название продукта</span><input name="name" required placeholder="Например, гречка"></label>
+        <label class="field"><span>Категория</span><select name="category"><option>Овощи</option><option>Фрукты</option><option>Мясо и птица</option><option>Рыба</option><option>Молочные продукты</option><option>Крупы</option><option>Бакалея</option><option>Хлеб</option><option>Прочее</option></select></label>
+        <label class="field"><span>Бренд</span><input name="brand" placeholder="Необязательно"></label>
+        <label class="field"><span>Размер упаковки</span><input name="package_qty" type="number" min="0.001" step="0.001" required value="1"></label>
+        <label class="field"><span>Единица упаковки</span><select name="package_unit"><option value="g">граммы (г)</option><option value="kg">килограммы (кг)</option><option value="ml">миллилитры (мл)</option><option value="l">литры (л)</option><option value="шт">штуки (шт)</option></select></label>
+        <label class="field"><span>Цена упаковки, BYN</span><input name="price" type="number" min="0" step="0.01" placeholder="Оставьте пустым, если неизвестна"></label>
+        <label class="field"><span>Магазин</span><input name="store" placeholder="Название магазина"></label>
+        <label class="field span-2"><span>Фото · ссылка или загрузка</span><div class="inline-field"><input name="image_url" placeholder="https://… или загрузите файл"><input type="file" id="product-image-file" accept="image/png,image/jpeg,image/webp,image/gif" class="file-input"></div></label>
+        <label class="field span-2"><span>Заметка об источнике или цене</span><input name="notes" placeholder="Например, цена проверена на упаковке"></label>
+        <label class="switch-field span-2"><input type="checkbox" name="confirmed"><span class="switch-track"></span><span>Цена проверена и подтверждена</span></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" data-close="product-dialog">Отмена</button><button type="submit" class="button button-primary">Сохранить продукт</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="pantry-dialog" class="modal">
+    <form id="pantry-form" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">МОИ ПРОДУКТЫ</div><h2>Добавить в запасы</h2></div><button type="button" class="icon-button" data-close="pantry-dialog" aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <div class="form-grid">
+        <label class="field"><span>Продукт</span><select name="product_id" id="pantry-product" required></select></label>
+        <label class="field"><span>Количество <small id="pantry-unit-hint"></small></span><input name="quantity" id="pantry-quantity" type="number" min="0.001" step="0.001" required placeholder="Например, 500"></label>
+        <label class="field"><span>Место хранения</span><input name="location" value="Кухня"></label>
+        <label class="field"><span>Срок годности</span><input name="expires_on" type="date"></label>
+        <label class="field"><span>Заметка</span><input name="notes" placeholder="Необязательно"></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" data-close="pantry-dialog">Отмена</button><button type="submit" class="button button-primary">Добавить запас</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="choose-recipe-dialog" class="modal">
+    <div class="modal-head"><div><div class="eyebrow">ИЗМЕНИТЬ МЕНЮ</div><h2>Выберите блюдо</h2><p class="modal-subtitle" id="choose-recipe-subtitle"></p></div><button type="button" class="icon-button" data-close="choose-recipe-dialog" aria-label="Закрыть"><span data-icon="close"></span></button></div>
+    <div id="choose-recipe-list" class="choose-recipe-list"></div>
+  </dialog>
+
+  <dialog id="install-help-dialog" class="modal">
+    <div class="modal-head">
+      <div><div class="eyebrow">ПРИЛОЖЕНИЕ НА ВАШЕМ УСТРОЙСТВЕ</div><h2>Установить «Лист»</h2></div>
+      <button type="button" class="icon-button" data-close="install-help-dialog" aria-label="Закрыть"><span data-icon="close"></span></button>
+    </div>
+    <p id="install-instructions" style="font-size:13px;line-height:1.7;color:#647269;white-space:pre-line"></p>
+    <p style="font-size:11px;line-height:1.6;color:#929d94">Установка требует открытия сайта по HTTPS (например, через GitHub Pages). При запуске HTML-файла двойным щелчком приложение продолжит работать в браузере, но установить его как PWA нельзя.</p>
+    <div class="modal-actions"><button type="button" class="button button-primary" data-close="install-help-dialog">Понятно</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+// Browser-only storage adapter. This replaces the FastAPI endpoints with localStorage.
+const LOCAL_STORAGE_KEY = 'list_meal_planner_data_v1';
+const SEED_DATA = {"settings":{"budget":180.0,"people":2,"region":"Минская область","city":"Минск","store_mode":"one","selected_store":"Евроопт","stores":["Евроопт","Гиппо","Корона","Санта","Соседи","Доброном","Копеечка","Алми","Виталюр"],"meals":["breakfast","lunch","dinner"],"equipment":["stove","oven","multicooker","microwave","blender"],"excluded":[]},"products":[{"id":8,"name":"Мука","category":"Бакалея","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":2.4,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":16,"name":"Растительное масло","category":"Бакалея","brand":"","base_unit":"ml","package_qty":900.0,"package_unit":"ml","price":5.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":14,"name":"Макароны","category":"Крупы","brand":"","base_unit":"g","package_qty":450.0,"package_unit":"g","price":2.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":9,"name":"Овсяные хлопья","category":"Крупы","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":2.7,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":2,"name":"Рис","category":"Крупы","brand":"","base_unit":"g","package_qty":900.0,"package_unit":"g","price":3.4,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":7,"name":"Молоко","category":"Молочные продукты","brand":"","base_unit":"ml","package_qty":1000.0,"package_unit":"l","price":3.2,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":20,"name":"Сметана","category":"Молочные продукты","brand":"","base_unit":"g","package_qty":300.0,"package_unit":"g","price":3.3,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":13,"name":"Сыр","category":"Молочные продукты","brand":"","base_unit":"g","package_qty":200.0,"package_unit":"g","price":4.6,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":10,"name":"Творог","category":"Молочные продукты","brand":"","base_unit":"g","package_qty":300.0,"package_unit":"g","price":3.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":6,"name":"Яйца","category":"Молочные продукты","brand":"","base_unit":"шт","package_qty":10.0,"package_unit":"шт","price":4.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":1,"name":"Куриное филе","category":"Мясо и птица","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":12.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":15,"name":"Фарш","category":"Мясо и птица","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":7.5,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":19,"name":"Капуста","category":"Овощи","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":2.4,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":5,"name":"Картофель","category":"Овощи","brand":"","base_unit":"g","package_qty":2500.0,"package_unit":"kg","price":4.5,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":4,"name":"Лук","category":"Овощи","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":1.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":3,"name":"Морковь","category":"Овощи","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":2.2,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":12,"name":"Огурцы","category":"Овощи","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":3.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":11,"name":"Помидоры","category":"Овощи","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":4.5,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":17,"name":"Бананы","category":"Фрукты","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":4.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":18,"name":"Яблоки","category":"Фрукты","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":3.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."}],"recipes":[{"id":5,"name":"Картофельная запеканка с фаршем","description":"Удобно приготовить сразу на несколько порций.","meal_type":"dinner","servings":2,"prep_time":15,"cook_time":35,"equipment":["oven","stove"],"ingredients":[{"product_id":5,"name":"Картофель","quantity":500,"unit":"g"},{"product_id":15,"name":"Фарш","quantity":250,"unit":"g"},{"product_id":4,"name":"Лук","quantity":60,"unit":"g"},{"product_id":20,"name":"Сметана","quantity":80,"unit":"g"}],"steps":["Отварите картофель и приготовьте пюре.","Обжарьте фарш с луком.","Выложите слоями в форму, добавьте сметану и запекайте 20 минут."],"allergens":["Молоко"],"image_url":"","favorite":false,"meal_label":"Ужин","estimated_cost":5.64},{"id":9,"name":"Куриный суп с картофелем","description":"Домашний суп на обед.","meal_type":"lunch","servings":2,"prep_time":10,"cook_time":30,"equipment":["stove"],"ingredients":[{"product_id":1,"name":"Куриное филе","quantity":180,"unit":"g"},{"product_id":5,"name":"Картофель","quantity":250,"unit":"g"},{"product_id":3,"name":"Морковь","quantity":60,"unit":"g"},{"product_id":4,"name":"Лук","quantity":50,"unit":"g"}],"steps":["Нарежьте курицу и поставьте вариться.","Добавьте нарезанный картофель.","Добавьте морковь и лук, варите до готовности."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Обед","estimated_cost":2.99},{"id":6,"name":"Макароны с курицей и сыром","description":"Сытный ужин из доступных продуктов.","meal_type":"dinner","servings":2,"prep_time":10,"cook_time":20,"equipment":["stove"],"ingredients":[{"product_id":14,"name":"Макароны","quantity":180,"unit":"g"},{"product_id":1,"name":"Куриное филе","quantity":220,"unit":"g"},{"product_id":13,"name":"Сыр","quantity":60,"unit":"g"},{"product_id":20,"name":"Сметана","quantity":60,"unit":"g"}],"steps":["Отварите макароны до готовности.","Обжарьте кусочки курицы.","Смешайте с макаронами, сметаной и тёртым сыром."],"allergens":["Молоко"],"image_url":"","favorite":false,"meal_label":"Ужин","estimated_cost":6.04},{"id":7,"name":"Овощной салат с яйцом","description":"Свежий салат как лёгкий обед или гарнир.","meal_type":"lunch","servings":2,"prep_time":10,"cook_time":10,"equipment":[],"ingredients":[{"product_id":11,"name":"Помидоры","quantity":160,"unit":"g"},{"product_id":12,"name":"Огурцы","quantity":160,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":2,"unit":"шт"},{"product_id":16,"name":"Растительное масло","quantity":10,"unit":"ml"}],"steps":["Сварите яйца вкрутую.","Нарежьте овощи и яйца.","Заправьте маслом и перемешайте."],"allergens":["Яйца"],"image_url":"","favorite":false,"meal_label":"Обед","estimated_cost":3.68},{"id":1,"name":"Овсяная каша с бананом","description":"Тёплый завтрак на каждый день.","meal_type":"breakfast","servings":2,"prep_time":5,"cook_time":10,"equipment":["stove"],"ingredients":[{"product_id":9,"name":"Овсяные хлопья","quantity":100,"unit":"g"},{"product_id":7,"name":"Молоко","quantity":300,"unit":"ml"},{"product_id":17,"name":"Бананы","quantity":160,"unit":"g"}],"steps":["Влейте молоко в кастрюлю и нагрейте.","Добавьте овсяные хлопья и варите 5–7 минут.","Нарежьте банан и добавьте перед подачей."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":2.28},{"id":8,"name":"Оладьи","description":"Простые домашние оладьи.","meal_type":"breakfast","servings":2,"prep_time":10,"cook_time":15,"equipment":["stove"],"ingredients":[{"product_id":7,"name":"Молоко","quantity":200,"unit":"ml"},{"product_id":8,"name":"Мука","quantity":140,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":1,"unit":"шт"},{"product_id":20,"name":"Сметана","quantity":50,"unit":"g"}],"steps":["Смешайте молоко, яйцо и муку.","Оставьте тесто на 5 минут.","Жарьте небольшие оладьи с двух сторон."],"allergens":["Молоко","Яйца"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":2.01},{"id":3,"name":"Омлет с помидорами","description":"Быстрый сытный омлет.","meal_type":"breakfast","servings":2,"prep_time":5,"cook_time":10,"equipment":["stove"],"ingredients":[{"product_id":6,"name":"Яйца","quantity":4,"unit":"шт"},{"product_id":7,"name":"Молоко","quantity":80,"unit":"ml"},{"product_id":11,"name":"Помидоры","quantity":120,"unit":"g"}],"steps":["Взбейте яйца с молоком.","Нарежьте помидоры и выложите на сковороду.","Залейте яйцами и готовьте под крышкой."],"allergens":["Яйца","Молоко"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":3.26},{"id":4,"name":"Рис с курицей и овощами","description":"Полноценный обед в одной сковороде.","meal_type":"lunch","servings":2,"prep_time":10,"cook_time":25,"equipment":["stove"],"ingredients":[{"product_id":1,"name":"Куриное филе","quantity":300,"unit":"g"},{"product_id":2,"name":"Рис","quantity":160,"unit":"g"},{"product_id":3,"name":"Морковь","quantity":80,"unit":"g"},{"product_id":4,"name":"Лук","quantity":60,"unit":"g"},{"product_id":16,"name":"Растительное масло","quantity":15,"unit":"ml"}],"steps":["Нарежьте курицу и овощи.","Обжарьте лук, морковь и курицу.","Добавьте рис и воду, готовьте под крышкой до мягкости."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Обед","estimated_cost":4.86},{"id":12,"name":"Рисовая каша с яблоком","description":"Нежная каша с кусочками яблока.","meal_type":"breakfast","servings":2,"prep_time":5,"cook_time":20,"equipment":["stove"],"ingredients":[{"product_id":2,"name":"Рис","quantity":100,"unit":"g"},{"product_id":7,"name":"Молоко","quantity":250,"unit":"ml"},{"product_id":18,"name":"Яблоки","quantity":120,"unit":"g"}],"steps":["Промойте рис.","Варите рис в молоке на слабом огне.","Добавьте нарезанное яблоко и доведите до готовности."],"allergens":["Молоко"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":1.65},{"id":2,"name":"Сырники","description":"Нежные сырники из творога с хрустящей корочкой.","meal_type":"breakfast","servings":2,"prep_time":10,"cook_time":15,"equipment":["stove"],"ingredients":[{"product_id":10,"name":"Творог","quantity":300,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":1,"unit":"шт"},{"product_id":8,"name":"Мука","quantity":35,"unit":"g"}],"steps":["Разомните творог и смешайте с яйцом.","Добавьте муку, сформируйте небольшие сырники.","Обжарьте на небольшом количестве масла до золотистой корочки."],"allergens":["Молоко","Яйца"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":4.46},{"id":11,"name":"Творожная запеканка","description":"Мягкая запеканка для завтрака или десерта.","meal_type":"breakfast","servings":2,"prep_time":10,"cook_time":30,"equipment":["oven"],"ingredients":[{"product_id":10,"name":"Творог","quantity":250,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":1,"unit":"шт"},{"product_id":8,"name":"Мука","quantity":25,"unit":"g"},{"product_id":20,"name":"Сметана","quantity":50,"unit":"g"}],"steps":["Смешайте творог, яйцо и муку.","Переложите массу в форму и смажьте сметаной.","Запекайте до румяной корочки."],"allergens":["Молоко","Яйца"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":4.34},{"id":10,"name":"Тушёная капуста с картофелем","description":"Простой овощной ужин.","meal_type":"dinner","servings":2,"prep_time":10,"cook_time":30,"equipment":["stove"],"ingredients":[{"product_id":19,"name":"Капуста","quantity":300,"unit":"g"},{"product_id":5,"name":"Картофель","quantity":250,"unit":"g"},{"product_id":3,"name":"Морковь","quantity":70,"unit":"g"},{"product_id":4,"name":"Лук","quantity":60,"unit":"g"},{"product_id":16,"name":"Растительное масло","quantity":15,"unit":"ml"}],"steps":["Нашинкуйте капусту и нарежьте овощи.","Слегка обжарьте лук и морковь.","Добавьте картофель и капусту, тушите до мягкости."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Ужин","estimated_cost":1.53}],"pantry":[],"plan":[],"summary":{"week_start":"2026-12-21","plan_count":0,"planned_meals":0,"used_cost":0.0,"checkout_cost":0.0,"budget":180.0,"budget_remaining":180.0,"cart_count":0,"unknown_prices":0,"cart":[],"recipe_costs":[]},"stores":[{"id":8,"name":"Алми","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":9,"name":"Виталюр","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":2,"name":"Гиппо","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":6,"name":"Доброном","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":1,"name":"Евроопт","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":7,"name":"Копеечка","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":3,"name":"Корона","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":4,"name":"Санта","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":5,"name":"Соседи","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"}],"equipment_labels":{"stove":"Плита","oven":"Духовка","multicooker":"Мультиварка","microwave":"Микроволновка","blender":"Блендер","air_fryer":"Аэрогриль"},"meal_labels":{"breakfast":"Завтрак","lunch":"Обед","dinner":"Ужин"},"day_labels":["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],"week_start":"2026-12-21"};
+let localState = null;
+
+function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function isoToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function mondayISO() {
+  const d = new Date(); d.setHours(0,0,0,0);
+  d.setDate(d.getDate() - ((d.getDay()+6)%7));
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function freshState() {
+  const s = clone(SEED_DATA);
+  s.week_start = mondayISO();
+  s.plan = [];
+  s.pantry = [];
+  s.products = (s.products || []).map(p => ({...p, confirmed: !!p.confirmed}));
+  s.recipes = (s.recipes || []).map(r => ({...r, favorite: !!r.favorite}));
+  s.stores = s.stores || [];
+  return {
+    settings: s.settings,
+    products: s.products,
+    recipes: s.recipes,
+    pantry: [],
+    plan: [],
+    stores: s.stores,
+    cartStatus: {},
+    week_start: s.week_start,
+    nextProductId: Math.max(0, ...s.products.map(x=>Number(x.id)||0))+1,
+    nextRecipeId: Math.max(0, ...s.recipes.map(x=>Number(x.id)||0))+1,
+    nextPantryId: 1,
+    nextStoreId: Math.max(0, ...s.stores.map(x=>Number(x.id)||0))+1
+  };
+}
+function persistLocalState() {
+  try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localState)); return true; }
+  catch (e) { console.warn('Не удалось сохранить данные в localStorage', e); toast('Не удалось сохранить данные. Возможно, переполнено хранилище браузера.'); return false; }
+}
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.settings && Array.isArray(parsed.products) && Array.isArray(parsed.recipes)) return parsed;
+    }
+  } catch (e) { console.warn('Не удалось прочитать данные браузера', e); }
+  const initial = freshState();
+  localState = initial;
+  persistLocalState();
+  return initial;
+}
+function unitInfo(unit) {
+  const u = String(unit || 'g').toLowerCase();
+  if (u === 'kg' || u === 'кг') return {base:'g', factor:1000, unit:'kg'};
+  if (u === 'g' || u === 'г' || u === 'гр') return {base:'g', factor:1, unit:'g'};
+  if (u === 'l' || u === 'л') return {base:'ml', factor:1000, unit:'l'};
+  if (u === 'ml' || u === 'мл') return {base:'ml', factor:1, unit:'ml'};
+  if (u === 'шт' || u === 'pcs' || u === 'piece') return {base:'шт', factor:1, unit:'шт'};
+  throw new Error('Неизвестная единица измерения: '+unit);
+}
+function normalizeQty(value, unit) { const i=unitInfo(unit); return {quantity:Number(value)*i.factor, unit:i.base}; }
+function recipeCost(recipe, servings) {
+  let total=0;
+  for (const ing of (recipe.ingredients||[])) {
+    const p=localState.products.find(x=>Number(x.id)===Number(ing.product_id));
+    if (!p || p.price==null || !(p.package_qty>0)) return null;
+    const used=Number(ing.quantity)*Number(servings)/Math.max(1,Number(recipe.servings)||1);
+    total += Number(p.price)*used/Number(p.package_qty);
+  }
+  return Math.round(total*100)/100;
+}
+function pantryTotals() {
+  const totals={};
+  for (const p of localState.pantry) totals[p.product_id]=(totals[p.product_id]||0)+Number(p.quantity||0);
+  return totals;
+}
+function planRows() {
+  return localState.plan.map(slot=>{
+    const r=localState.recipes.find(x=>Number(x.id)===Number(slot.recipe_id));
+    if (!r) return null;
+    return {...slot, recipe_name:r.name, image_url:r.image_url||'', description:r.description||'', prep_time:r.prep_time||0, cook_time:r.cook_time||0, ingredients:clone(r.ingredients||[]), equipment:clone(r.equipment||[])};
+  }).filter(Boolean).sort((a,b)=>a.day_index-b.day_index || ({breakfast:1,lunch:2,dinner:3}[a.meal_type]||4)-({breakfast:1,lunch:2,dinner:3}[b.meal_type]||4));
+}
+function makeSummary() {
+  const plan=planRows(), products=new Map(localState.products.map(p=>[Number(p.id),p])), stock=pantryTotals();
+  const needs={}; let usedCost=0, usedKnown=true;
+  for (const slot of plan) {
+    const r=localState.recipes.find(x=>Number(x.id)===Number(slot.recipe_id));
+    if (!r) continue;
+    for (const ing of (r.ingredients||[])) {
+      const pid=Number(ing.product_id), q=Number(ing.quantity)*Number(slot.servings)/Math.max(1,Number(r.servings)||1);
+      if (!pid || !products.has(pid)) { usedKnown=false; continue; }
+      needs[pid]=(needs[pid]||0)+q;
+      const p=products.get(pid);
+      if (p.price==null || !(p.package_qty>0)) usedKnown=false;
+      else usedCost += Number(p.price)*q/Number(p.package_qty);
+    }
+  }
+  let checkout=0, checkoutKnown=true;
+  const cart=[];
+  for (const [pidText,required] of Object.entries(needs)) {
+    const pid=Number(pidText), p=products.get(pid); if (!p) continue;
+    const atHome=Number(stock[pid]||0), missing=Math.max(0,required-atHome);
+    if (missing<=0) continue;
+    const packages=p.package_qty>0?Math.ceil(missing/Number(p.package_qty)):0;
+    const purchaseCost=p.price==null?null:Math.round(packages*Number(p.price)*100)/100;
+    if (purchaseCost==null) checkoutKnown=false; else checkout+=purchaseCost;
+    cart.push({product_id:pid,name:p.name,category:p.category,image_url:p.image_url||'',store:p.store||'',price:p.price,package_qty:p.package_qty,package_unit:p.package_unit,base_unit:p.base_unit,required_qty:Math.round(required*100)/100,at_home:Math.round(atHome*100)/100,missing_qty:Math.round(missing*100)/100,packages,purchase_cost:purchaseCost,leftover_after:Math.round((atHome+packages*Number(p.package_qty)-required)*100)/100,bought:!!localState.cartStatus[pid],price_confirmed:!!p.confirmed,updated_at:p.updated_at||'',source:p.source||'Введено вручную'});
+  }
+  cart.sort((a,b)=>(a.bought-b.bought)||String(a.category).localeCompare(String(b.category),'ru')||String(a.name).localeCompare(String(b.name),'ru'));
+  const budget=Number(localState.settings.budget||0);
+  return {week_start:localState.week_start,plan_count:plan.length,planned_meals:plan.length,used_cost:usedKnown?Math.round(usedCost*100)/100:null,checkout_cost:checkoutKnown?Math.round(checkout*100)/100:null,budget,budget_remaining:checkoutKnown?Math.round((budget-checkout)*100)/100:null,cart_count:cart.length,unknown_prices:cart.filter(x=>x.purchase_cost==null).length,cart,recipe_costs:plan.map(slot=>{const r=localState.recipes.find(x=>Number(x.id)===Number(slot.recipe_id));return {day_index:slot.day_index,meal_type:slot.meal_type,servings:slot.servings,cost:r?recipeCost(r,slot.servings):null};})};
+}
+function makeBootstrap() {
+  const products=localState.products.slice().sort((a,b)=>String(a.category).localeCompare(String(b.category),'ru')||String(a.name).localeCompare(String(b.name),'ru'));
+  const recipes=localState.recipes.map(r=>({...r,estimated_cost:recipeCost(r,r.servings),meal_label:({breakfast:'Завтрак',lunch:'Обед',dinner:'Ужин'})[r.meal_type]||r.meal_type})).sort((a,b)=>(b.favorite-a.favorite)||String(a.name).localeCompare(String(b.name),'ru'));
+  const pantry=localState.pantry.map(p=>{const product=localState.products.find(x=>Number(x.id)===Number(p.product_id));return product?{...p,name:product.name,category:product.category,base_unit:product.base_unit,package_unit:product.package_unit,package_qty:product.package_qty,price:product.price,image_url:product.image_url||''}:null;}).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ru'));
+  return {settings:clone(localState.settings),products,recipes,pantry,plan:planRows(),summary:makeSummary(),stores:clone(localState.stores),equipment_labels:SEED_DATA.equipment_labels,meal_labels:SEED_DATA.meal_labels,day_labels:SEED_DATA.day_labels,week_start:localState.week_start};
+}
+function productPayload(body, existing=null) {
+  const info=unitInfo(body.package_unit), baseQty=Number(body.package_qty)*info.factor;
+  if (!(baseQty>0)) throw new Error('Размер упаковки должен быть больше нуля.');
+  if (existing && existing.base_unit!==info.base) throw new Error('Нельзя менять размерность существующего продукта. Создайте отдельный продукт.');
+  return {name:String(body.name||'').trim(),category:String(body.category||'Прочее').trim()||'Прочее',brand:String(body.brand||''),base_unit:info.base,package_qty:baseQty,package_unit:info.unit,price:body.price==null||body.price===''?null:Number(body.price),store:String(body.store||''),region:String(body.region||''),source:String(body.source||'Введено вручную'),confirmed:!!body.confirmed,updated_at:isoToday(),image_url:String(body.image_url||''),notes:String(body.notes||'')};
+}
+function recipePayload(body) {
+  const ingredients=(body.ingredients||[]).map(ing=>{const q=normalizeQty(ing.quantity,ing.unit);return {product_id:ing.product_id==null?null:Number(ing.product_id),name:String(ing.name||''),quantity:q.quantity,unit:q.unit};});
+  return {name:String(body.name||'').trim(),description:String(body.description||''),meal_type:body.meal_type,servings:Number(body.servings||2),prep_time:Number(body.prep_time||0),cook_time:Number(body.cook_time||0),equipment:clone(body.equipment||[]),ingredients,steps:clone(body.steps||[]),allergens:clone(body.allergens||[]),image_url:String(body.image_url||''),favorite:!!body.favorite};
+}
+function saveLocalChange() { persistLocalState(); }
+async function fileAsDataUrl(file) {
+  if (file.size>8*1024*1024) throw new Error('Файл больше 8 МБ');
+  // Downscale uploads before putting them in browser storage, keeping the HTML app lightweight.
+  try {
+    if (window.createImageBitmap) {
+      const bitmap=await createImageBitmap(file); const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));
+      if (blob) return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Не удалось прочитать изображение'));reader.readAsDataURL(blob);});
+    }
+  } catch(e) { console.warn('Не удалось сжать изображение, сохранится оригинал',e); }
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsDataURL(file);});
+}
+async function api(url, options={}) {
+  const method=String(options.method||'GET').toUpperCase();
+  let body=options.body;
+  if (body && typeof body==='string') { try { body=JSON.parse(body); } catch {} }
+  const path=String(url).split('?')[0];
+  if (method==='GET' && path==='/api/bootstrap') return makeBootstrap();
+  if (method==='PUT' && path==='/api/settings') { localState.settings={...localState.settings,...body,stores:Array.from(new Set((body.stores||[]).map(x=>String(x).trim()).filter(Boolean)))};saveLocalChange();return makeBootstrap(); }
+  if (path==='/api/products' && method==='POST') { const fields=productPayload(body);const item={id:localState.nextProductId++,...fields};localState.products.push(item);saveLocalChange();return item; }
+  let m=path.match(/^\/api\/products\/(\d+)$/);
+  if (m && method==='PUT') {const id=Number(m[1]),idx=localState.products.findIndex(x=>Number(x.id)===id);if(idx<0)throw new Error('Товар не найден');localState.products[idx]={id,...productPayload(body,localState.products[idx])};saveLocalChange();return localState.products[idx];}
+  if (m && method==='DELETE') {const id=Number(m[1]);localState.products=localState.products.filter(x=>Number(x.id)!==id);localState.pantry=localState.pantry.filter(x=>Number(x.product_id)!==id);delete localState.cartStatus[id];saveLocalChange();return {ok:true};}
+  if (path==='/api/recipes' && method==='POST') {if(!['breakfast','lunch','dinner'].includes(body.meal_type))throw new Error('Неизвестный приём пищи');const item={id:localState.nextRecipeId++,...recipePayload(body)};localState.recipes.push(item);saveLocalChange();return item;}
+  m=path.match(/^\/api\/recipes\/(\d+)$/);
+  if (m && method==='PUT') {const id=Number(m[1]),idx=localState.recipes.findIndex(x=>Number(x.id)===id);if(idx<0)throw new Error('Рецепт не найден');localState.recipes[idx]={id,...recipePayload(body)};saveLocalChange();return localState.recipes[idx];}
+  if (m && method==='DELETE') {const id=Number(m[1]);localState.recipes=localState.recipes.filter(x=>Number(x.id)!==id);localState.plan=localState.plan.filter(x=>Number(x.recipe_id)!==id);saveLocalChange();return {ok:true};}
+  m=path.match(/^\/api\/recipes\/(\d+)\/favorite$/);
+  if (m && method==='POST') {const r=localState.recipes.find(x=>Number(x.id)===Number(m[1]));if(!r)throw new Error('Рецепт не найден');r.favorite=!r.favorite;saveLocalChange();return {favorite:r.favorite};}
+  if (path==='/api/pantry' && method==='POST') {const p=localState.products.find(x=>Number(x.id)===Number(body.product_id));if(!p)throw new Error('Товар не найден');const item={id:localState.nextPantryId++,product_id:Number(body.product_id),quantity:Number(body.quantity),location:body.location||'Кухня',expires_on:body.expires_on||'',notes:body.notes||''};localState.pantry.push(item);saveLocalChange();return item;}
+  m=path.match(/^\/api\/pantry\/(\d+)$/);
+  if (m && method==='PUT') {const item=localState.pantry.find(x=>Number(x.id)===Number(m[1]));if(!item)throw new Error('Запись не найдена');Object.assign(item,{product_id:Number(body.product_id),quantity:Number(body.quantity),location:body.location||'Кухня',expires_on:body.expires_on||'',notes:body.notes||''});saveLocalChange();return item;}
+  if (m && method==='DELETE') {localState.pantry=localState.pantry.filter(x=>Number(x.id)!==Number(m[1]));saveLocalChange();return {ok:true};}
+  if (path==='/api/plan/meal' && method==='POST') {if(!['breakfast','lunch','dinner'].includes(body.meal_type))throw new Error('Неизвестный приём пищи');if(!localState.recipes.some(x=>Number(x.id)===Number(body.recipe_id)))throw new Error('Рецепт не найден');const slot={week_start:localState.week_start,day_index:Number(body.day_index),meal_type:body.meal_type,recipe_id:Number(body.recipe_id),servings:Number(body.servings),locked:!!body.locked};const idx=localState.plan.findIndex(x=>x.day_index===slot.day_index&&x.meal_type===slot.meal_type);if(idx>=0)localState.plan[idx]=slot;else localState.plan.push(slot);saveLocalChange();return {ok:true,summary:makeSummary()};}
+  if (path==='/api/generate' && method==='POST') {
+    const settings=localState.settings, selected=(settings.meals||[]).filter(x=>['breakfast','lunch','dinner'].includes(x));
+    if(!selected.length)throw new Error('Выберите хотя бы один приём пищи в настройках');
+    localState.plan=localState.plan.filter(x=>selected.includes(x.meal_type));
+    const existing=new Map(localState.plan.map(x=>[`${x.day_index}:${x.meal_type}`,x]));
+    const usedCount={}, currentNeeds={}, stock=pantryTotals(), products=new Map(localState.products.map(p=>[Number(p.id),p]));
+    for(const slot of existing.values()) if(slot.locked){usedCount[slot.recipe_id]=(usedCount[slot.recipe_id]||0)+1;const recipe=localState.recipes.find(r=>Number(r.id)===Number(slot.recipe_id));if(recipe)for(const ing of recipe.ingredients||[]){const pid=Number(ing.product_id);if(pid){const q=Number(ing.quantity)*slot.servings/Math.max(1,recipe.servings);currentNeeds[pid]=(currentNeeds[pid]||0)+q;}}}
+    const equipment=new Set(settings.equipment||[]), excluded=new Set((settings.excluded||[]).map(x=>String(x).trim().toLocaleLowerCase('ru')).filter(Boolean)), people=Number(settings.people||2);let generated=0;
+    for(let day=0;day<7;day++) for(const meal of selected){const key=`${day}:${meal}`, prev=existing.get(key);if(prev&&prev.locked)continue;
+      let candidates=localState.recipes.filter(r=>r.meal_type===meal&&(r.equipment||[]).every(x=>equipment.has(x))&&!(r.ingredients||[]).some(i=>excluded.has(String(i.name||'').toLocaleLowerCase('ru'))));
+      if(!candidates.length)continue;
+      const score=r=>{let marginal=0,unknown=0,overlap=0;for(const ing of r.ingredients||[]){const pid=Number(ing.product_id),p=products.get(pid);if(!pid||!p){unknown+=1000;continue;}const q=Number(ing.quantity)*people/Math.max(1,r.servings),previous=currentNeeds[pid]||0,missingBefore=Math.max(0,previous-(stock[pid]||0)),missingAfter=Math.max(0,previous+q-(stock[pid]||0));if(p.price==null)unknown+=20;else{const pack=Math.max(1,Number(p.package_qty));marginal+=(Math.ceil(missingAfter/pack)-Math.ceil(missingBefore/pack))*Number(p.price);}if(previous>0)overlap++;}return marginal+unknown+(usedCount[r.id]||0)*18-(r.favorite?1.5:0)-overlap*.35;};
+      candidates.sort((a,b)=>score(a)-score(b));const chosen=candidates[0];for(const ing of chosen.ingredients||[]){const pid=Number(ing.product_id);if(pid)currentNeeds[pid]=(currentNeeds[pid]||0)+Number(ing.quantity)*people/Math.max(1,chosen.servings);}
+      const slot={week_start:localState.week_start,day_index:day,meal_type:meal,recipe_id:chosen.id,servings:people,locked:false};const idx=localState.plan.findIndex(x=>x.day_index===day&&x.meal_type===meal);if(idx>=0)localState.plan[idx]=slot;else localState.plan.push(slot);existing.set(key,slot);usedCount[chosen.id]=(usedCount[chosen.id]||0)+1;generated++;
+    }
+    saveLocalChange();return {generated,summary:makeSummary(),plan:planRows()};
+  }
+  m=path.match(/^\/api\/cart\/(\d+)\/toggle$/);
+  if (m && method==='POST') {const id=Number(m[1]);localState.cartStatus[id]=!localState.cartStatus[id];saveLocalChange();return {bought:localState.cartStatus[id]};}
+  if (path==='/api/stores' && method==='POST') {const name=String(body.name||'').trim();if(localState.stores.some(s=>s.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))throw new Error('Такая сеть уже есть в списке');const st={id:localState.nextStoreId++,name,region:body.region||'',city:body.city||'',address:'',catalog_url:'',price_status:'manual'};localState.stores.push(st);saveLocalChange();return st;}
+  m=path.match(/^\/api\/stores\/(\d+)$/);
+  if (m && method==='DELETE') {localState.stores=localState.stores.filter(x=>Number(x.id)!==Number(m[1]));saveLocalChange();return {ok:true};}
+  if (path==='/api/upload' && method==='POST') {const file=body instanceof FormData?body.get('file'):null;if(!file)throw new Error('Файл не выбран');return {url:await fileAsDataUrl(file)};}
+  throw new Error(`Неизвестная операция: ${method} ${path}`);
+}
+
+
+localState = loadLocalState();
+const ICONS = {
+  home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>',
+  calendar: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9h18M8 13h2m4 0h2m-8 4h2"/>',
+  'calendar-small': '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9h18"/>',
+  book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5Z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 6h8m-8 3h7"/>',
+  basket: '<path d="m3 10 2 10h14l2-10H3Z"/><path d="m8 10 4-7 4 7m-8 3 1 4m7-4-1 4"/>',
+  archive: '<path d="M3 4h18v4H3zM5 8v12h14V8m-9 4h4"/>',
+  package: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5m-18 0v10l9 5 9-5V8m-9 5v10"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.4 2.4-1.6-.6a8 8 0 0 1-1.4.8l-.3 1.7h-2.8l-.3-1.7a8 8 0 0 1-1.4-.8l-1.6.6-1.4-2.4 1.3-1a7 7 0 0 1 0-1.6l-1.3-1 1.4-2.4 1.6.6a8 8 0 0 1 1.4-.8l.3-1.7h2.8l.3 1.7a8 8 0 0 1 1.4.8l1.6-.6 1.4 2.4-1.3 1a7 7 0 0 1-.1 1.5Z"/>',
+  leaf: '<path d="M20.5 3.5C10 3.5 4 8 4 14c0 3.2 2.2 5.5 5.4 5.5 6.3 0 10.1-7.5 11.1-16Z"/><path d="M4 21c3-5.3 7-8.5 12.5-11.5"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  heart: '<path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/>',
+  edit: '<path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/>',
+  trash: '<path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 14h11l1-14M9 7V4h6v3"/>',
+  check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+  lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
+  unlock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.8-1"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+  utensils: '<path d="M7 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11M17 3v18m0-18c3 2 3 7 0 9"/>',
+  alert: '<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
+  refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.8-2L20 12M4 12l2.7 5a7 7 0 0 0 11.8-2"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+};
+const icon = (name, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.leaf}</svg>`;
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+let data = null;
+let activeView = 'dashboard';
+let toastTimer = null;
+let pendingSlot = null;
+const labels = { dashboard:'Обзор', menu:'Меню недели', recipes:'Рецепты', cart:'Список покупок', pantry:'Запасы дома', products:'Каталог продуктов', personalization:'Персонализация', settings:'Настройки' };
+const mealNames = { breakfast:'Завтрак', lunch:'Обед', dinner:'Ужин' };
+const equipNames = { stove:'Плита', oven:'Духовка', multicooker:'Мультиварка', microwave:'Микроволновка', blender:'Блендер', air_fryer:'Аэрогриль' };
+
+function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(value) { return value == null ? '—' : `${Number(value).toFixed(2).replace('.', ',')} BYN`; }
+function qty(value, unit='') { return `${Number(value).toLocaleString('ru-RU',{maximumFractionDigits:2})} ${unit}`.trim(); }
+function unitLabel(unit) { return ({g:'г',ml:'мл',шт:'шт',kg:'кг',l:'л'})[unit] || unit || ''; }
+function packQty(p) { const divisor = (p.package_unit==='kg'||p.package_unit==='l') ? 1000 : 1; return qty(Number(p.package_qty)/divisor, unitLabel(p.package_unit)); }
+function productImage(url, size='product-mini-image') { return `<span class="${size}">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : icon('package')}</span>`; }
+function toast(message) {
+  const node = $('#toast'); node.textContent = message; node.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>node.classList.remove('show'), 2800);
+}
+async function refresh(message='') {
+  try { data = await api('/api/bootstrap'); render(); if (message) toast(message); }
+  catch (e) { toast(e.message); }
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+}
+function dateForDay(day) {
+  const [y,m,d] = data.week_start.split('-').map(Number); const date = new Date(y,m-1,d+day);
+  return date.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+}
+function dateRange() { return `${fmtDate(data.week_start)} — ${dateForDay(6)}`; }
+function render() {
+  $('#top-title').textContent = labels[activeView];
+  $('#week-range').textContent = dateRange();
+  $('#nav-meals').textContent = data.summary.plan_count;
+  $('#nav-cart').textContent = data.summary.cart.filter(x=>!x.bought).length;
+  $$('.nav-item[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===activeView));
+  const views = { dashboard:renderDashboard, menu:renderMenu, recipes:renderRecipes, cart:renderCart, pantry:renderPantry, products:renderProducts, personalization:renderPersonalization, settings:renderSettings };
+  $('#app-content').innerHTML = (views[activeView] || renderDashboard)();
+}
+function pageHead(title, description, actions='') {
+  return `<div class="page-head"><div><div class="eyebrow">ПЛАНИРУЙТЕ СПОКОЙНО</div><h1>${title}</h1><p class="page-description">${description}</p></div><div class="page-actions">${actions}</div></div>`;
+}
+function button(label, action, style='button-secondary', iconName='') { return `<button class="button ${style}" data-action="${action}">${iconName?icon(iconName):''}${label}</button>`; }
+function planFor(day, meal) { return data.plan.find(x=>x.day_index===day && x.meal_type===meal); }
+function emptyState(title, text, action='', actionText='') {
+  return `<div class="empty-state"><div class="empty-illustration">${icon('leaf')}</div><h3>${title}</h3><p>${text}</p>${action ? `<button class="button button-primary" data-action="${action}">${actionText}</button>`:''}</div>`;
+}
+function renderDashboard() {
+  const summary = data.summary;
+  const pct = summary.checkout_cost == null || !summary.budget ? 0 : Math.max(0,Math.min(100,summary.checkout_cost/summary.budget*100));
+  const remaining = summary.budget_remaining;
+  const planned = data.plan.length;
+  const recipeSamples = data.recipes.slice(0,4);
+  const weekly = Array.from({length:7},(_,day)=>{
+    const slots = ['breakfast','lunch','dinner'].map(m=>planFor(day,m)).filter(Boolean);
+    return `<div class="day-preview ${day===new Date().getDay()-1?'today':''}"><div class="day-name">${['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'][day]}<br><span style="font-weight:500;color:#9da79f">${dateForDay(day)}</span></div>${['breakfast','lunch','dinner'].map(m=>`<div class="meal-dot ${planFor(day,m)?'':'missing'}" title="${mealNames[m]}"></div>`).join('')}<div class="day-count">${slots.length ? `${slots.length} ${slots.length===1?'блюдо':'блюда'}` : 'Пока пусто'}</div></div>`;
+  }).join('');
+  const recent = recipeSamples.length ? `<div class="mini-recipe-list">${recipeSamples.map(r=>`<div class="mini-recipe" role="button" tabindex="0" data-action="open-recipe" data-id="${r.id}">${productImage(r.image_url,'recipe-thumb')}<div class="mini-recipe-copy"><div class="mini-recipe-title">${esc(r.name)}</div><div class="mini-recipe-meta">${mealNames[r.meal_type]} · ${r.prep_time+r.cook_time} мин</div></div><strong class="mini-recipe-price">${r.estimated_cost==null?'—':money(r.estimated_cost)}</strong></div>`).join('')}</div>` : emptyState('Пока нет рецептов','Добавьте несколько любимых блюд, чтобы собирать меню.','new-recipe','Добавить рецепт');
+  return `
+    <section class="hero-panel">
+      <div class="hero-copy"><div class="hero-kicker">ВАША НЕДЕЛЯ · ${dateRange().toUpperCase()}</div><h1>Планируйте вкусную неделю без лишних трат.</h1><p>Соберите меню, используйте продукты из запасов и заранее узнайте, сколько понадобится на покупки.</p><div class="hero-actions">${button('Собрать меню','generate','button-primary','calendar')}${button('Открыть корзину','view-cart','button-quiet','basket')}</div></div>
+      <div class="hero-art" aria-hidden="true"><div class="hero-spark a">✳</div><div class="hero-spark b">✦</div><div class="plate"><div class="plate-inner"><i class="food-shape one"></i><i class="food-shape two"></i><i class="food-shape three"></i><i class="food-leaf one"></i><i class="food-leaf two"></i></div></div></div>
+    </section>
+    <section class="metric-grid">
+      <div class="metric-card"><div class="metric-top"><span>Запланировано блюд</span><span class="metric-icon">${icon('calendar')}</span></div><div class="metric-value">${planned}<span style="font-size:13px;color:#93a095;font-weight:600"> / ${7*data.settings.meals.length}</span></div><div class="metric-foot">На ближайшие семь дней</div></div>
+      <div class="metric-card"><div class="metric-top"><span>Нужно купить</span><span class="metric-icon">${icon('basket')}</span></div><div class="metric-value">${summary.checkout_cost==null?'—':money(summary.checkout_cost)}</div><div class="metric-foot">Целые упаковки, которых не хватает</div></div>
+      <div class="metric-card"><div class="metric-top"><span>Продуктов в корзине</span><span class="metric-icon">${icon('package')}</span></div><div class="metric-value">${summary.cart_count}</div><div class="metric-foot">Уже учтены домашние запасы</div></div>
+    </section>
+    <section class="dashboard-grid">
+      <div class="panel panel-pad">
+        <div class="panel-head"><div><h2>План на неделю</h2><p>Короткий обзор расписания блюд</p></div><button class="inline-link" data-action="view-menu">Все дни →</button></div>
+        <div class="week-preview">${weekly}</div>
+        ${planned===0?`<div style="margin-top:13px">${emptyState('Неделя ещё не заполнена','Сгенерируйте меню по вашим настройкам или добавьте блюда вручную.','generate','Собрать меню')}</div>`:''}
+      </div>
+      <div class="panel budget-panel">
+        <div class="budget-top"><div class="panel-head" style="margin-bottom:0"><div><h2>Недельный бюджет</h2><p>План покупок против лимита</p></div><span class="metric-icon">${icon('leaf')}</span></div><div class="budget-total"><strong>${money(summary.checkout_cost)}</strong><span>из ${money(summary.budget)}</span></div><div class="budget-progress"><span style="width:${pct}%"></span></div><div class="budget-meta"><span>${summary.checkout_cost==null?'Есть товары без цены':`Использовано ${pct.toFixed(0)}% бюджета`}</span><span>${remaining==null?'—':remaining<0?`Превышение ${money(Math.abs(remaining))}`:`Осталось ${money(remaining)}`}</span></div></div>
+        <div class="budget-lines"><div class="budget-line"><span>Стоимость продуктов в рецептах</span><strong>${money(summary.used_cost)}</strong></div><div class="budget-line"><span>К оплате за упаковки</span><strong>${money(summary.checkout_cost)}</strong></div><div class="budget-line"><span>Товаров с неизвестной ценой</span><strong class="${summary.unknown_prices?'pending':''}">${summary.unknown_prices}</strong></div></div>
+      </div>
+    </section>
+    <section class="panel panel-pad section-gap"><div class="panel-head"><div><h2>Идеи для меню</h2><p>Рецепты из вашей коллекции</p></div><button class="inline-link" data-action="view-recipes">Все рецепты →</button></div>${recent}</section>
+  `;
+}
+function renderMenu() {
+  const summary = data.summary;
+  const mealTypes = data.settings.meals.length ? data.settings.meals : ['breakfast','lunch','dinner'];
+  let days = '';
+  for (let d=0; d<7; d++) {
+    const slots = mealTypes.map(m=>{
+      const slot = planFor(d,m);
+      if (!slot) return `<div class="meal-slot"><div class="meal-slot-label">${mealNames[m]}</div><div class="slot-empty"><span>Пока нет блюда</span><button class="slot-action" data-action="choose-recipe" data-day="${d}" data-meal="${m}">+ Добавить</button></div></div>`;
+      const recipe = data.recipes.find(r=>Number(r.id)===Number(slot.recipe_id));
+      const slotCost = recipe ? recipeCost(recipe, slot.servings) : null;
+      return `<div class="meal-slot"><div class="meal-slot-label">${mealNames[m]}</div><div class="meal-slot-title-row"><button type="button" class="meal-recipe-button" data-action="open-recipe" data-id="${slot.recipe_id}" data-servings="${slot.servings}" data-day="${d}" data-meal="${m}" aria-label="Открыть рецепт: ${esc(slot.recipe_name)}"><h3>${esc(slot.recipe_name)}</h3></button><div class="meal-slot-cost">${slotCost===null?'Цена неизвестна':money(slotCost)}<small>за блюдо</small></div></div><p>${slot.servings} порц. · ${slot.prep_time+slot.cook_time} мин ${slot.locked?'· закреплено':''}</p><div class="meal-slot-actions"><button class="slot-action" data-action="choose-recipe" data-day="${d}" data-meal="${m}">Заменить</button><button class="slot-action" data-action="toggle-lock" data-day="${d}" data-meal="${m}">${slot.locked?'Открепить':'Закрепить'}</button><button class="slot-action" data-action="edit-portions" data-day="${d}" data-meal="${m}">Порции</button></div></div>`;
+    }).join('');
+    days += `<article class="day-panel"><div class="day-panel-head"><div><strong>${['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'][d]}</strong><small>${dateForDay(d)}</small></div><span class="status-pill muted">${mealTypes.filter(m=>planFor(d,m)).length} / ${mealTypes.length} блюд</span></div><div class="day-panel-body" style="grid-template-columns:repeat(${Math.max(1,mealTypes.length)},minmax(0,1fr))">${slots}</div></article>`;
+  }
+  return `${pageHead('Меню недели','Семь дней, выбранные приёмы пищи и блюда, которые можно приготовить на вашей кухне.',`${button('Пересобрать меню','generate','button-primary','refresh')}${button('К покупкам','view-cart','button-quiet','basket')}`)}
+    <div class="alert-note" style="margin-bottom:15px">${icon('info')}<span>Закреплённые блюда не меняются при повторной генерации. После замены блюда или порций корзина и бюджет пересчитываются автоматически.</span></div>
+    <div class="menu-week">${days}</div>
+    <div class="panel panel-pad section-gap"><div class="panel-head"><div><h2>Итог по меню</h2><p>Стоимость ингредиентов и сумма новых покупок</p></div></div><div class="metric-grid" style="margin:0"><div class="metric-card"><div class="metric-top">Блюд в плане</div><div class="metric-value">${summary.plan_count}</div></div><div class="metric-card"><div class="metric-top">Использованные ингредиенты</div><div class="metric-value">${money(summary.used_cost)}</div></div><div class="metric-card"><div class="metric-top">Нужно оплатить</div><div class="metric-value">${money(summary.checkout_cost)}</div></div></div></div>`;
+}
+function renderRecipes() {
+  const cards = data.recipes.map(r=>`<article class="recipe-card" tabindex="0" role="button" aria-label="Открыть рецепт: ${esc(r.name)}" data-action="open-recipe" data-id="${r.id}" data-name="${esc(r.name.toLowerCase())}" data-meal="${r.meal_type}">
+    <div class="recipe-cover">${r.image_url?`<img src="${esc(r.image_url)}" alt="${esc(r.name)}" loading="lazy">`:`<div class="recipe-cover-placeholder">${icon('utensils')}</div>`}<span class="meal-tag">${mealNames[r.meal_type]}</span><button class="favorite-button ${r.favorite?'active':''}" data-action="favorite" data-id="${r.id}" aria-label="${r.favorite?'Убрать из избранного':'В избранное'}">${icon('heart')}</button></div>
+    <div class="recipe-card-body"><h3>${esc(r.name)}</h3><p>${esc(r.description || 'Описание пока не добавлено.')}</p><div class="recipe-price-line"><span class="recipe-cost-badge ${r.estimated_cost==null?'unknown':''}">${r.estimated_cost==null?'Цена неизвестна':money(r.estimated_cost)}</span><span class="muted-text" style="font-size:9px">за ${r.servings} порц.</span></div><div class="recipe-card-meta"><span>${icon('clock')}${r.prep_time+r.cook_time} мин</span><span>${icon('utensils')}${r.servings} порц.</span></div><div class="card-actions"><button class="button button-secondary button-small" data-action="edit-recipe" data-id="${r.id}">${icon('edit')} Изменить</button><button class="button button-quiet button-small" data-action="delete-recipe" data-id="${r.id}">${icon('trash')}</button></div></div>
+  </article>`).join('');
+  return `${pageHead('Мои рецепты','Коллекция блюд с ингредиентами, временем приготовления и нужной техникой.',button('Новый рецепт','new-recipe','button-primary','plus'))}
+    <div class="toolbar"><div class="searchbox">${icon('search')}<input id="recipe-search" type="search" placeholder="Найти блюдо…"></div><select class="filter-select" id="recipe-filter"><option value="all">Все приёмы пищи</option><option value="breakfast">Завтраки</option><option value="lunch">Обеды</option><option value="dinner">Ужины</option></select><span class="muted-text" style="font-size:10px">${data.recipes.length} рецептов</span></div>
+    <div class="recipe-grid" id="recipe-grid">${cards || emptyState('Добавьте первый рецепт','Создайте свою базу блюд и собирайте меню из любимых рецептов.','new-recipe','Создать рецепт')}</div>`;
+}
+function renderProducts() {
+  const rows = data.products.map(p=>`<tr><td><div class="product-name-cell">${productImage(p.image_url)}<div><strong>${esc(p.name)}</strong><div class="muted-text" style="font-size:9px">${esc(p.category)}</div></div></div></td><td>${packQty(p)}</td><td><strong>${money(p.price)}</strong><div class="muted-text" style="font-size:9px">${esc(p.store||'Магазин не указан')}</div></td><td>${p.confirmed?'<span class="status-pill">Проверена</span>':'<span class="status-pill warning">Демо / не проверена</span>'}</td><td>${esc(p.updated_at||'—')}</td><td><div class="table-actions"><button class="small-action" data-action="edit-product" data-id="${p.id}" aria-label="Изменить">${icon('edit')}</button><button class="small-action danger" data-action="delete-product" data-id="${p.id}" aria-label="Удалить">${icon('trash')}</button></div></td></tr>`).join('');
+  return `${pageHead('Каталог продуктов','Упаковки, цены и магазины. Неизвестная цена не считается нулевой.',button('Добавить продукт','new-product','button-primary','plus'))}
+    <div class="alert-note" style="margin-bottom:15px">${icon('info')}<span>В стартовом каталоге используются демонстрационные цены. Это не актуальные предложения белорусских магазинов — проверьте или замените их перед расчётом реальных покупок.</span></div>
+    <div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Продукт</th><th>Размер упаковки</th><th>Цена</th><th>Статус цены</th><th>Обновлено</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="6"><div class="empty-inline">Каталог пока пуст.</div></td></tr>`}</tbody></table></div></div>`;
+}
+function renderPantry() {
+  const rows = data.pantry.map(p=>`<tr><td><div class="product-name-cell">${productImage(p.image_url)}<div><strong>${esc(p.name)}</strong><div class="muted-text" style="font-size:9px">${esc(p.category)}</div></div></div></td><td><strong>${qty(p.quantity,unitLabel(p.base_unit))}</strong></td><td>${esc(p.location||'Кухня')}</td><td>${p.expires_on?fmtDate(p.expires_on):'<span class="muted-text">Не указан</span>'}</td><td><div class="table-actions"><button class="small-action" data-action="edit-pantry" data-id="${p.id}" aria-label="Изменить количество">${icon('edit')}</button><button class="small-action danger" data-action="delete-pantry" data-id="${p.id}" aria-label="Удалить запас">${icon('trash')}</button></div></td></tr>`).join('');
+  return `${pageHead('Запасы дома','Учитывайте то, что уже есть на кухне. Эти продукты вычитаются из новых покупок.',button('Добавить запас','new-pantry','button-primary','plus'))}
+    <div class="metric-grid"><div class="metric-card"><div class="metric-top">Позиций на хранении</div><div class="metric-value">${data.pantry.length}</div><div class="metric-foot">Записей в вашем списке</div></div><div class="metric-card"><div class="metric-top">Список покупок</div><div class="metric-value">${data.summary.cart_count}</div><div class="metric-foot">Уже уменьшен на ваши запасы</div></div><div class="metric-card"><div class="metric-top">Планируемые блюда</div><div class="metric-value">${data.summary.plan_count}</div><div class="metric-foot">На текущую неделю</div></div></div>
+    <div class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Продукт</th><th>Количество</th><th>Место хранения</th><th>Срок годности</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="5"><div class="empty-inline">Пока нет продуктов в запасах. Добавьте то, что уже есть дома.</div></td></tr>`}</tbody></table></div></div>`;
+}
+function renderCart() {
+  const cart = data.summary.cart;
+  const stores = [...new Set(cart.map(x=>x.store||'Магазин не указан'))];
+  const grouped = stores.map(store=>`<div class="cart-group-title">${esc(store)}</div>${cart.filter(x=>(x.store||'Магазин не указан')===store).map(x=>`<label class="cart-row ${x.bought?'bought':''}"><input type="checkbox" class="cart-checkbox" data-action="toggle-cart" data-id="${x.product_id}" ${x.bought?'checked':''} aria-label="Отметить ${esc(x.name)} купленным"><div class="cart-row-main"><div class="cart-name">${esc(x.name)}</div><div class="cart-detail">Нужно ${qty(x.missing_qty,unitLabel(x.base_unit))} · ${x.packages} уп. по ${packQty(x)}${x.at_home>0?` · дома ${qty(x.at_home,unitLabel(x.base_unit))}`:''}</div>${!x.price_confirmed?`<div class="muted-text" style="font-size:9px;margin-top:3px">Цена не подтверждена · ${esc(x.source)}</div>`:''}</div><div class="cart-row-cost"><strong>${money(x.purchase_cost)}</strong><small>${x.price==null?'Цена неизвестна':`${money(x.price)} / уп.`}</small></div></label>`).join('')}`).join('');
+  const unchecked = cart.filter(x=>!x.bought).length;
+  const bought = cart.filter(x=>x.bought).length;
+  return `${pageHead('Список покупок','Объединённые ингредиенты из меню, недостающее количество и целые упаковки.',button('Открыть меню','view-menu','button-quiet','calendar'))}
+    ${cart.length?`<div class="cart-layout"><div class="panel">${grouped}<div style="padding:13px 18px;border-top:1px solid #f0f2ed;color:#98a39a;font-size:10px">Отмечено купленным: ${bought} · Осталось: ${unchecked}</div></div><aside class="panel cart-summary"><h2>Итог покупок</h2><div class="cart-summary-line"><span>Товаров к покупке</span><strong>${unchecked}</strong></div><div class="cart-summary-line"><span>Уже куплено</span><strong>${bought}</strong></div><div class="cart-summary-line"><span>Стоимость расхода продуктов</span><strong>${money(data.summary.used_cost)}</strong></div><div class="cart-summary-line cart-summary-total"><span>На кассе за упаковки</span><strong>${money(data.summary.checkout_cost)}</strong></div><div class="cart-summary-line"><span>Недельный бюджет</span><strong>${money(data.summary.budget)}</strong></div><div class="cart-summary-line"><span>Остаток бюджета</span><strong>${data.summary.budget_remaining==null?'—':money(data.summary.budget_remaining)}</strong></div>${data.summary.unknown_prices?`<div class="callout">${data.summary.unknown_prices} товар(а) без цены. Добавьте цены в каталоге, чтобы получить полный итог.</div>`:''}<p>Сумма на кассе учитывает целые упаковки. Остатки после приготовления останутся в домашних запасах.</p></aside></div>`:emptyState('Корзина пока пустая','Сначала добавьте блюда в меню. Мы объединим одинаковые ингредиенты и вычтем домашние запасы.','view-menu','Перейти к меню')}`;
+}
+function renderSettings() {
+  const s = data.settings;
+  const stores = data.stores.map(st=>`<div class="store-row"><div><strong>${esc(st.name)}</strong><small>${esc(st.city||st.region||'Магазин без филиала')} · цены вручную</small></div><button data-action="delete-store" data-id="${st.id}" aria-label="Удалить магазин">${icon('trash')}</button></div>`).join('');
+  const equipment = Object.entries(equipNames).map(([v,n])=>`<label class="check-option"><input type="checkbox" name="equipment" value="${v}" ${s.equipment.includes(v)?'checked':''}>${n}</label>`).join('');
+  const meals = Object.entries(mealNames).map(([v,n])=>`<label class="check-option"><input type="checkbox" name="meals" value="${v}" ${s.meals.includes(v)?'checked':''}>${n}</label>`).join('');
+  return `${pageHead('Настройки','Параметры, которые генератор учитывает при составлении недельного меню.')}
+    <form id="settings-form" class="settings-layout">
+      <div>
+        <section class="panel settings-section"><h2>Ваш план</h2><p>Бюджет и размер семьи — основа расчёта.</p><div class="form-grid"><label class="field"><span>Бюджет на неделю, BYN</span><input type="number" min="0" step="0.01" name="budget" value="${s.budget}" required></label><label class="field"><span>Количество человек</span><input type="number" min="1" max="30" name="people" value="${s.people}" required></label><label class="field"><span>Область</span><select name="region">${['Брестская область','Витебская область','Гомельская область','Гродненская область','Минская область','Могилёвская область','г. Минск'].map(r=>`<option ${r===s.region?'selected':''}>${r}</option>`).join('')}</select></label><label class="field"><span>Город / населённый пункт</span><input name="city" value="${esc(s.city)}" placeholder="Например, Минск"></label></div></section>
+        <section class="panel settings-section"><h2>Приёмы пищи</h2><p>В меню попадут только отмеченные категории.</p><div class="check-grid">${meals}</div></section>
+        <section class="panel settings-section"><h2>Кухонная техника</h2><p>Генератор не предложит блюда, для которых нет нужного прибора.</p><div class="check-grid">${equipment}</div></section>
+        <section class="panel settings-section"><h2>Исключённые продукты</h2><p>Перечислите ингредиенты, которые не нужно включать в меню.</p><label class="field"><span>Через запятую</span><input name="excluded" value="${esc((s.excluded||[]).join(', '))}" placeholder="Например, грибы, арахис"></label></section>
+        <section class="settings-section" style="padding:0"><div class="settings-save"><button class="button button-primary" type="submit">Сохранить настройки</button></div></section>
+      </div>
+      <div>
+        <section class="panel settings-section"><h2>Магазины</h2><p>Можно вести цены одного магазина или сравнивать сети вручную.</p><div class="form-grid"><label class="field"><span>Режим покупки</span><select name="store_mode"><option value="one" ${s.store_mode==='one'?'selected':''}>Один магазин</option><option value="multiple" ${s.store_mode==='multiple'?'selected':''}>Несколько магазинов</option></select></label><label class="field"><span>Основной магазин</span><select name="selected_store">${(s.stores||[]).map(st=>`<option ${st===s.selected_store?'selected':''}>${esc(st)}</option>`).join('')}</select></label></div><div class="store-list" style="margin-top:14px">${stores}</div><div class="store-add"><input id="new-store-name" placeholder="Добавить сеть"><button class="button button-secondary button-small" type="button" data-action="add-store">Добавить</button></div></section>
+        <section class="panel settings-section"><h2>Хранение и синхронизация</h2><p>Сейчас приложение работает локально.</p><div class="alert-note">${icon('info')}<span>Данные сохраняются в хранилище браузера на этом устройстве. Сервер, Python и подключение к интернету не нужны. Для переноса данных используйте резервную копию ниже.</span></div><div style="margin-top:13px" class="status-pill">${icon('check')} Локальное хранилище браузера активно</div><div class="backup-actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" class="button button-secondary button-small" data-action="export-data">Скачать резервную копию</button><button type="button" class="button button-quiet button-small" data-action="import-data">Восстановить из копии</button><input id="import-backup-file" type="file" accept="application/json,.json" hidden></div></section>
+        <section class="panel settings-section"><h2>Источники цен</h2><p>У каждого магазина доступность каталога проверяется отдельно.</p><div class="alert-note">${icon('alert')}<span>Автоматическое получение цен пока не подключено. В каталоге можно вручную указать цену, магазин и дату проверки. Демо-цены помечены.</span></div></section>
+      </div>
+    </form>`;
+}
+
+const APPEARANCE_DEFAULTS = {
+  theme: 'system',
+  accent: '#39684f',
+  density: 'comfortable',
+  fontSize: 'normal',
+  corners: 'rounded',
+  motion: 'normal'
+};
+const ACCENT_PRESETS = [
+  {name:'Лесной', value:'#39684f'},
+  {name:'Океан', value:'#3276a8'},
+  {name:'Лаванда', value:'#7956a5'},
+  {name:'Терракота', value:'#b65f45'},
+  {name:'Бирюза', value:'#27847d'},
+  {name:'Розовый', value:'#b45d82'},
+  {name:'Янтарный', value:'#a77924'},
+  {name:'Графит', value:'#667483'}
+];
+function getAppearance() {
+  if (!localState.appearance || typeof localState.appearance !== 'object') {
+    localState.appearance = {...APPEARANCE_DEFAULTS};
+  } else {
+    localState.appearance = {...APPEARANCE_DEFAULTS, ...localState.appearance};
+  }
+  return localState.appearance;
+}
+function applyAppearance() {
+  const a = getAppearance();
+  const systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const resolvedTheme = a.theme === 'system' ? (systemDark ? 'dark' : 'light') : a.theme;
+  document.body.dataset.theme = resolvedTheme;
+  document.body.dataset.density = a.density;
+  document.body.dataset.fontSize = a.fontSize;
+  document.body.dataset.corners = a.corners;
+  document.body.dataset.motion = a.motion;
+  document.documentElement.style.setProperty('--accent', a.accent || APPEARANCE_DEFAULTS.accent);
+  const themeColor = resolvedTheme === 'dark' ? (a.accent || APPEARANCE_DEFAULTS.accent) : '#f6f7f2';
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', themeColor);
+  document.documentElement.style.colorScheme = resolvedTheme;
+}
+function updateAppearance(key, value, notify=true) {
+  const a = getAppearance();
+  if (!(key in APPEARANCE_DEFAULTS)) return;
+  if (key === 'accent' && !/^#[0-9a-f]{6}$/i.test(String(value))) return;
+  a[key] = value;
+  localState.appearance = a;
+  persistLocalState();
+  applyAppearance();
+  if (activeView === 'personalization') render();
+  if (notify) toast('Внешний вид обновлён');
+}
+function renderPersonalization() {
+  const a = getAppearance();
+  const themeOptions = [
+    ['system','Как на устройстве','Подстраиваться под системную тему', 'monitor'],
+    ['light','Светлая','Светлый фон и спокойные оттенки', 'sun'],
+    ['dark','Тёмная','Тёмный интерфейс для вечернего времени', 'moon']
+  ];
+  const themeCards = themeOptions.map(([value,title,desc,symbol]) => `
+    <button type="button" class="appearance-choice ${a.theme===value?'selected':''}" data-appearance-key="theme" data-value="${value}" aria-pressed="${a.theme===value}">
+      <span class="appearance-choice-icon">${value==='system'?'◐':value==='light'?'☀':'☾'}</span>
+      <span class="appearance-choice-copy"><strong>${title}</strong><small>${desc}</small></span>
+      <span class="appearance-radio" aria-hidden="true"></span>
+    </button>`).join('');
+  const swatches = ACCENT_PRESETS.map(c => `
+    <button type="button" class="accent-swatch ${a.accent.toLowerCase()===c.value.toLowerCase()?'selected':''}" data-appearance-key="accent" data-value="${c.value}" style="--swatch:${c.value}" title="${c.name}" aria-label="Основной цвет: ${c.name}" aria-pressed="${a.accent.toLowerCase()===c.value.toLowerCase()}"></button>`).join('');
+  return `${pageHead('Персонализация','Настройте цвета, тему и плотность интерфейса. Изменения применяются сразу и сохраняются в этом браузере.')}
+    <div class="personalization-layout">
+      <div class="personalization-main">
+        <section class="panel settings-section appearance-panel">
+          <div class="appearance-section-heading"><span class="appearance-section-icon">◐</span><div><h2>Тема приложения</h2><p>Выберите оформление для комфортной работы.</p></div></div>
+          <div class="appearance-choice-list">${themeCards}</div>
+        </section>
+        <section class="panel settings-section appearance-panel">
+          <div class="appearance-section-heading"><span class="appearance-section-icon">✳</span><div><h2>Основной цвет</h2><p>Он используется для кнопок, выделений, активных пунктов меню и значков.</p></div></div>
+          <div class="accent-palette">${swatches}</div>
+          <div class="custom-accent-row">
+            <label class="custom-accent-label" for="appearance-custom-color"><span class="custom-accent-preview" style="background:${esc(a.accent)}"></span><span><strong>Свой цвет</strong><small>Выберите любой оттенок</small></span></label>
+            <div class="custom-accent-control"><input type="color" id="appearance-custom-color" value="${esc(a.accent)}" aria-label="Выбрать собственный основной цвет"><code>${esc(a.accent.toUpperCase())}</code></div>
+          </div>
+        </section>
+        <section class="panel settings-section appearance-panel">
+          <div class="appearance-section-heading"><span class="appearance-section-icon">⚙</span><div><h2>Настройки интерфейса</h2><p>Дополнительные параметры внешнего вида и удобства.</p></div></div>
+          <div class="form-grid appearance-options-grid">
+            <label class="field"><span>Плотность элементов</span><select data-appearance-key="density"><option value="comfortable" ${a.density==='comfortable'?'selected':''}>Обычная</option><option value="compact" ${a.density==='compact'?'selected':''}>Компактная</option></select><small>Компактный режим показывает больше информации на экране.</small></label>
+            <label class="field"><span>Размер текста</span><select data-appearance-key="fontSize"><option value="small" ${a.fontSize==='small'?'selected':''}>Маленький</option><option value="normal" ${a.fontSize==='normal'?'selected':''}>Обычный</option><option value="large" ${a.fontSize==='large'?'selected':''}>Крупный</option></select><small>Можно увеличить текст для лучшей читаемости.</small></label>
+            <label class="field"><span>Скругление элементов</span><select data-appearance-key="corners"><option value="rounded" ${a.corners==='rounded'?'selected':''}>Мягкие углы</option><option value="classic" ${a.corners==='classic'?'selected':''}>Классические</option><option value="sharp" ${a.corners==='sharp'?'selected':''}>Почти прямые</option></select></label>
+            <label class="field"><span>Анимации</span><select data-appearance-key="motion"><option value="normal" ${a.motion==='normal'?'selected':''}>Включены</option><option value="reduced" ${a.motion==='reduced'?'selected':''}>Уменьшены</option></select><small>Уменьшение анимаций подходит тем, кто предпочитает спокойный интерфейс.</small></label>
+          </div>
+        </section>
+        <div class="appearance-reset-row"><button type="button" class="button button-quiet" data-reset-appearance>Сбросить оформление</button><span>Настройки сохраняются автоматически.</span></div>
+      </div>
+      <aside class="panel appearance-preview-panel">
+        <div class="preview-kicker">ПРЕДПРОСМОТР</div>
+        <h2>Так выглядит «Лист»</h2>
+        <p>Пример кнопок и элементов с выбранной темой и цветом.</p>
+        <div class="mini-app-preview">
+          <div class="mini-preview-top"><span class="mini-preview-mark">Л</span><strong>лист</strong><span class="mini-preview-dot"></span></div>
+          <div class="mini-preview-content"><small>МОЙ ПЛАН</small><h3>Всё под контролем</h3><p>Меню и покупки на неделю</p><div class="mini-preview-progress"><i></i></div><div class="mini-preview-row"><span>План на неделю</span><strong>5 из 7 дней</strong></div><div class="mini-preview-actions"><span class="mini-preview-primary">Создать меню</span><span class="mini-preview-secondary">Подробнее</span></div></div>
+        </div>
+        <div class="preview-note"><span>✓</span> Настройки применены ко всем разделам приложения.</div>
+      </aside>
+    </div>`;
+}
+
+function renderPageAfterChange() { render(); }
+function showDialog(id) { const d = document.getElementById(id); if (d && !d.open) d.showModal(); }
+function closeDialog(id) { const d = document.getElementById(id); if (d?.open) d.close(); }
+function productOptions(selected='') { return `<option value="">Выберите продукт…</option>${data.products.map(p=>`<option value="${p.id}" ${String(selected)===String(p.id)?'selected':''}>${esc(p.name)} (${unitLabel(p.base_unit)})</option>`).join('')}`; }
+function addIngredientRow(ingredient=null) {
+  const row = document.createElement('div'); row.className='ingredient-row';
+  const product = ingredient?.product_id ? data.products.find(p=>p.id===ingredient.product_id) : null;
+  const unit = ingredient?.unit || product?.base_unit || 'g';
+  row.innerHTML = `<select class="ingredient-product" aria-label="Продукт">${productOptions(ingredient?.product_id||'')}</select><input class="ingredient-quantity" type="number" min="0.001" step="0.001" placeholder="Кол-во" value="${ingredient?Number(ingredient.quantity):''}" aria-label="Количество"><select class="ingredient-unit" aria-label="Единица"><option value="g" ${unit==='g'?'selected':''}>г</option><option value="kg" ${unit==='kg'?'selected':''}>кг</option><option value="ml" ${unit==='ml'?'selected':''}>мл</option><option value="l" ${unit==='l'?'selected':''}>л</option><option value="шт" ${unit==='шт'?'selected':''}>шт</option></select><button type="button" class="ingredient-remove" aria-label="Удалить ингредиент">${icon('trash')}</button>`;
+  row.querySelector('.ingredient-product').addEventListener('change', e=>{
+    const p = data.products.find(x=>String(x.id)===e.target.value);
+    if (p) row.querySelector('.ingredient-unit').value=p.base_unit;
+  });
+  row.querySelector('.ingredient-remove').addEventListener('click',()=>row.remove());
+  $('#recipe-ingredients').append(row);
+}
+function recipeIngredientBreakdown(recipe, servings) {
+  const scale = Number(servings || recipe.servings || 1) / Math.max(1, Number(recipe.servings) || 1);
+  let total = 0;
+  let allKnown = true;
+  const lines = (recipe.ingredients || []).map(ing => {
+    const product = data.products.find(p => Number(p.id) === Number(ing.product_id));
+    const amount = Number(ing.quantity || 0) * scale;
+    const unit = product?.base_unit || ing.unit || 'g';
+    const compatible = !product || !ing.unit || unitInfo(ing.unit).base === product.base_unit;
+    const known = !!(product && compatible && product.price != null && Number(product.package_qty) > 0);
+    const lineCost = known ? Number(product.price) * amount / Number(product.package_qty) : null;
+    if (known) total += lineCost; else allKnown = false;
+    return {name:product?.name || ing.name || 'Неизвестный продукт', amount, unit, product, compatible, lineCost};
+  });
+  return {lines, total:allKnown ? Math.round(total * 100) / 100 : null, rawTotal:allKnown ? total : null, allKnown, servings:Number(servings || recipe.servings || 1)};
+}
+function openRecipeDetails(recipeId, servings=null, context=null) {
+  const recipe = data.recipes.find(r => Number(r.id) === Number(recipeId));
+  if (!recipe) { toast('Рецепт не найден.'); return; }
+  const breakdown = recipeIngredientBreakdown(recipe, servings || recipe.servings);
+  const priceRows = breakdown.lines.map(line => {
+    const p = line.product;
+    const pack = p ? (p.price == null ? `Цена не указана / ${packQty(p)}` : `${money(p.price)} / ${packQty(p)}`) : 'Нет товара в каталоге';
+    const store = p?.store || 'Магазин не указан';
+    const source = p ? `${esc(store)}${p.confirmed ? ' · цена подтверждена' : ' · цена не подтверждена'}${p.updated_at ? ` · ${esc(p.updated_at)}` : ''}` : 'Добавьте продукт и цену в каталог';
+    const cost = line.lineCost == null ? '—' : money(line.lineCost);
+    return `<div class="ingredient-cost-row"><div class="ingredient-cost-name"><strong>${esc(line.name)}</strong><small>${esc(source)}</small></div><div>${qty(line.amount, unitLabel(line.unit))}</div><div class="ingredient-cost-pack">${esc(pack)}<small>${p?.source ? esc(p.source) : ''}</small></div><div class="ingredient-cost-value ${line.lineCost==null?'unknown':''}">${cost}</div></div>`;
+  }).join('');
+  const contextLine = context ? `<div class="modal-subtitle">${['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'][Number(context.day)] || ''} · ${mealNames[context.meal] || ''} · блюдо из недельного меню</div>` : '';
+  const cover = recipe.image_url ? `<img src="${esc(recipe.image_url)}" alt="${esc(recipe.name)}">` : icon('utensils');
+  const steps = (recipe.steps || []).length ? `<ol class="recipe-step-list">${recipe.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>` : `<p class="muted-text">Шаги приготовления пока не добавлены.</p>`;
+  const equipment = (recipe.equipment || []).map(x => equipNames[x] || x);
+  const allergens = (recipe.allergens || []).filter(Boolean);
+  const total = breakdown.total === null ? 'Не все ингредиенты имеют цену' : money(breakdown.total);
+  const perServing = breakdown.total === null ? '—' : money(breakdown.rawTotal / Math.max(1, breakdown.servings));
+  $('#recipe-detail-content').innerHTML = `
+    <div class="modal-head"><div><div class="eyebrow">РЕЦЕПТ И РАСЧЁТ СТОИМОСТИ</div>${contextLine}</div><button type="button" class="icon-button" data-close="recipe-detail-dialog" aria-label="Закрыть">${icon('close')}</button></div>
+    <div class="recipe-detail-hero"><div class="recipe-detail-cover">${cover}</div><div class="recipe-detail-heading"><span class="status-pill muted">${mealNames[recipe.meal_type] || recipe.meal_type}</span><h2 id="recipe-detail-title">${esc(recipe.name)}</h2><p>${esc(recipe.description || 'Описание пока не добавлено.')}</p><div class="recipe-detail-meta"><span>${recipe.prep_time || 0} мин подготовка</span><span>${recipe.cook_time || 0} мин приготовление</span><span>${breakdown.servings} порц.</span></div>${equipment.length ? `<div class="recipe-detail-tags">${equipment.map(x=>`<span>${esc(x)}</span>`).join('')}</div>` : ''}</div></div>
+    <div class="recipe-cost-summary"><div><small>Стоимость ингредиентов на ${breakdown.servings} порц.</small><strong>${total}</strong><small>По цене упаковок из каталога продуктов</small></div><div class="recipe-cost-per-serving"><small>Одна порция</small><strong>${perServing}</strong></div></div>
+    <section class="recipe-detail-section"><h3>Ингредиенты и точная стоимость</h3><div class="ingredient-cost-list"><div class="ingredient-cost-head"><span>Продукт</span><span>Количество</span><span>Цена в каталоге</span><span style="text-align:right">В рецепте</span></div>${priceRows}</div><div class="recipe-detail-note">Расчёт каждой строки: цена упаковки × количество в рецепте ÷ количество продукта в упаковке. Для граммов, миллилитров и штук используются отдельные единицы измерения. Сумма считается по неокруглённым значениям, строки отображаются до копеек. ${breakdown.allKnown ? 'Все ингредиенты имеют цены в каталоге.' : 'Есть ингредиенты без подходящей или подтверждённой цены — итог неполный, неизвестные цены не считаются нулём.'}</div></section>
+    <section class="recipe-detail-section"><h3>Приготовление</h3>${steps}</section>
+    ${allergens.length ? `<div class="recipe-detail-tags"><span>Аллергены / предупреждения: ${allergens.map(esc).join(', ')}</span></div>` : ''}
+    <div class="recipe-detail-footer"><button type="button" class="button button-quiet" data-close="recipe-detail-dialog">Закрыть</button><button type="button" class="button button-secondary" data-action="edit-recipe" data-id="${recipe.id}">${icon('edit')} Изменить рецепт</button></div>`;
+  showDialog('recipe-detail-dialog');
+}
+
+function openRecipeEditor(recipe=null) {
+  const form=$('#recipe-form'); form.reset(); $('#recipe-ingredients').innerHTML='';
+  $('#recipe-dialog-title').textContent=recipe?'Изменить рецепт':'Новый рецепт';
+  form.elements.id.value=recipe?.id||'';
+  form.elements.name.value=recipe?.name||'';
+  form.elements.description.value=recipe?.description||'';
+  form.elements.meal_type.value=recipe?.meal_type||'breakfast';
+  form.elements.servings.value=recipe?.servings||2;
+  form.elements.prep_time.value=recipe?.prep_time??10;
+  form.elements.cook_time.value=recipe?.cook_time??20;
+  form.elements.image_url.value=recipe?.image_url||'';
+  form.elements.steps.value=(recipe?.steps||[]).join('\n');
+  form.elements.allergens.value=(recipe?.allergens||[]).join(', ');
+  form.elements.favorite.checked=!!recipe?.favorite;
+  $('#recipe-equipment').innerHTML=Object.entries(equipNames).map(([v,n])=>`<label class="check-option"><input type="checkbox" name="equipment" value="${v}" ${(recipe?.equipment||[]).includes(v)?'checked':''}>${n}</label>`).join('');
+  (recipe?.ingredients?.length?recipe.ingredients:[null]).forEach(i=>addIngredientRow(i));
+  showDialog('recipe-dialog');
+}
+function openProductEditor(product=null) {
+  const form=$('#product-form'); form.reset();
+  $('#product-dialog-title').textContent=product?'Изменить продукт':'Новый продукт';
+  form.elements.id.value=product?.id||'';
+  form.elements.name.value=product?.name||'';
+  form.elements.category.value=product?.category||'Прочее';
+  form.elements.brand.value=product?.brand||'';
+  form.elements.package_qty.value=product ? (product.package_unit==='kg'||product.package_unit==='l'?product.package_qty/1000:product.package_qty) : 1;
+  form.elements.package_unit.value=product?.package_unit||'g';
+  form.elements.price.value=product?.price??'';
+  form.elements.store.value=product?.store||data.settings.selected_store||'';
+  form.elements.image_url.value=product?.image_url||'';
+  form.elements.notes.value=product?.notes||'';
+  form.elements.confirmed.checked=!!product?.confirmed;
+  showDialog('product-dialog');
+}
+function openPantryEditor() {
+  const sel=$('#pantry-product'); sel.innerHTML=data.products.map(p=>`<option value="${p.id}">${esc(p.name)} · ${unitLabel(p.base_unit)}</option>`).join('');
+  $('#pantry-quantity').value='';
+  const updateHint=()=>{const p=data.products.find(x=>String(x.id)===sel.value);$('#pantry-unit-hint').textContent=p?`(${unitLabel(p.base_unit)})`:'';};
+  sel.onchange=updateHint; updateHint(); showDialog('pantry-dialog');
+}
+function openChooseRecipe(day,meal) {
+  pendingSlot={day,meal};
+  $('#choose-recipe-subtitle').textContent=`${['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'][day]} · ${mealNames[meal]}`;
+  const recipes=data.recipes.filter(r=>r.meal_type===meal);
+  $('#choose-recipe-list').innerHTML=recipes.map(r=>`<div class="choose-recipe-item"><div><strong>${esc(r.name)}</strong><small>${r.prep_time+r.cook_time} мин · ${r.estimated_cost==null?'цена неизвестна':money(r.estimated_cost)}</small></div><button class="button button-secondary button-small" data-action="select-recipe" data-id="${r.id}">Выбрать</button></div>`).join('') || `<div class="empty-inline">Нет рецептов для этого приёма пищи. Сначала добавьте подходящий рецепт.</div>`;
+  showDialog('choose-recipe-dialog');
+}
+async function saveRecipe(event) {
+  event.preventDefault(); const f=event.currentTarget;
+  const ingredients=[];
+  for (const row of $$('.ingredient-row', $('#recipe-ingredients'))) {
+    const pid=row.querySelector('.ingredient-product').value;
+    const amount=Number(row.querySelector('.ingredient-quantity').value);
+    if (!pid || !amount || amount<=0) { toast('Выберите продукт и укажите количество для каждого ингредиента.'); return; }
+    const p=data.products.find(x=>String(x.id)===pid);
+    const selectedUnit=row.querySelector('.ingredient-unit').value;
+    if (!p) { toast('Выбранный продукт не найден в каталоге.'); return; }
+    if (unitInfo(selectedUnit).base !== p.base_unit) { toast(`Для продукта «${p.name}» выберите единицу ${unitLabel(p.base_unit)}. Массу нельзя смешивать с объёмом.`); return; }
+    ingredients.push({product_id:Number(pid),name:p.name,quantity:amount,unit:selectedUnit});
+  }
+  if (!ingredients.length) { toast('Добавьте хотя бы один ингредиент.'); return; }
+  const body={name:f.elements.name.value,description:f.elements.description.value,meal_type:f.elements.meal_type.value,servings:Number(f.elements.servings.value),prep_time:Number(f.elements.prep_time.value||0),cook_time:Number(f.elements.cook_time.value||0),image_url:f.elements.image_url.value,equipment:$$('input[name="equipment"]:checked', $('#recipe-equipment')).map(x=>x.value),ingredients,steps:f.elements.steps.value.split('\n').map(x=>x.trim()).filter(Boolean),allergens:f.elements.allergens.value.split(',').map(x=>x.trim()).filter(Boolean),favorite:f.elements.favorite.checked};
+  try { const id=f.elements.id.value; await api(id?`/api/recipes/${id}`:'/api/recipes',{method:id?'PUT':'POST',body}); closeDialog('recipe-dialog'); await refresh(id?'Рецепт обновлён':'Рецепт добавлен'); }
+  catch(e){toast(e.message);}
+}
+async function saveProduct(event) {
+  event.preventDefault(); const f=event.currentTarget;
+  const priceRaw=f.elements.price.value;
+  const body={name:f.elements.name.value,category:f.elements.category.value,brand:f.elements.brand.value,package_qty:Number(f.elements.package_qty.value),package_unit:f.elements.package_unit.value,price:priceRaw===''?null:Number(priceRaw),store:f.elements.store.value,region:data.settings.region,source:'Введено вручную',confirmed:f.elements.confirmed.checked,image_url:f.elements.image_url.value,notes:f.elements.notes.value};
+  try {const id=f.elements.id.value; await api(id?`/api/products/${id}`:'/api/products',{method:id?'PUT':'POST',body});closeDialog('product-dialog');await refresh(id?'Продукт обновлён':'Продукт добавлен');}
+  catch(e){toast(e.message);}
+}
+async function savePantry(event) {
+  event.preventDefault(); const f=event.currentTarget;
+  try {await api('/api/pantry',{method:'POST',body:{product_id:Number(f.elements.product_id.value),quantity:Number(f.elements.quantity.value),location:f.elements.location.value,expires_on:f.elements.expires_on.value,notes:f.elements.notes.value}});closeDialog('pantry-dialog');await refresh('Запасы обновлены');}
+  catch(e){toast(e.message);}
+}
+async function saveSettings(event) {
+  event.preventDefault(); const f=event.currentTarget;
+  const body={budget:Number(f.elements.budget.value),people:Number(f.elements.people.value),region:f.elements.region.value,city:f.elements.city.value,store_mode:f.elements.store_mode.value,selected_store:f.elements.selected_store.value,stores:data.settings.stores,meals:$$('input[name="meals"]:checked',f).map(x=>x.value),equipment:$$('input[name="equipment"]:checked',f).map(x=>x.value),excluded:f.elements.excluded.value.split(',').map(x=>x.trim()).filter(Boolean)};
+  try {await api('/api/settings',{method:'PUT',body});await refresh('Настройки сохранены');}
+  catch(e){toast(e.message);}
+}
+async function uploadImage(file) {
+  if (!file) return;
+  if (file.size>8*1024*1024) {toast('Файл больше 8 МБ');return;}
+  const fd=new FormData();fd.append('file',file);
+  try {const res=await api('/api/upload',{method:'POST',body:fd});$('#recipe-form').elements.image_url.value=res.url;toast('Фото загружено');}
+  catch(e){toast(e.message);}
+}
+async function generate() {
+  try {const res=await api('/api/generate',{method:'POST'});data=await api('/api/bootstrap');activeView='menu';render();toast(`Готово: добавлено ${res.generated} блюд. ${res.summary.budget_remaining!=null&&res.summary.budget_remaining<0?'План превышает бюджет — измените настройки или блюда.':''}`);}
+  catch(e){toast(e.message);}
+}
+async function setMeal(day,meal,recipeId,servings=null,locked=false) {
+  const recipe=data.recipes.find(r=>r.id===Number(recipeId));
+  try {await api('/api/plan/meal',{method:'POST',body:{day_index:day,meal_type:meal,recipe_id:Number(recipeId),servings:servings||data.settings.people,locked}});closeDialog('choose-recipe-dialog');await refresh('Меню обновлено');}
+  catch(e){toast(e.message);}
+}
+async function actionClick(action, el) {
+  const id=Number(el.dataset.id);
+  if (action==='export-data') {
+    const blob=new Blob([JSON.stringify({format:'list-meal-planner-backup',version:1,exported_at:new Date().toISOString(),data:localState},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`list-backup-${isoToday()}.json`;a.click();URL.revokeObjectURL(a.href);toast('Резервная копия скачана');
+  }
+  if (action==='import-data') { const input=$('#import-backup-file'); if(input) input.click(); }
+  if (action==='view-menu') {activeView='menu';render();}
+  if (action==='view-cart') {activeView='cart';render();}
+  if (action==='view-recipes') {activeView='recipes';render();}
+  if (action==='generate') await generate();
+  if (action==='open-recipe') openRecipeDetails(id, Number(el.dataset.servings)||null, el.dataset.day!==undefined ? {day:Number(el.dataset.day),meal:el.dataset.meal} : null);
+  if (action==='new-recipe') openRecipeEditor();
+  if (action==='edit-recipe') { closeDialog('recipe-detail-dialog'); openRecipeEditor(data.recipes.find(r=>r.id===id)); }
+  if (action==='delete-recipe') {if(confirm('Удалить этот рецепт? Блюда с ним будут удалены из меню.')){try{await api(`/api/recipes/${id}`,{method:'DELETE'});await refresh('Рецепт удалён');}catch(e){toast(e.message);}}}
+  if (action==='favorite') {try{await api(`/api/recipes/${id}/favorite`,{method:'POST'});await refresh();}catch(e){toast(e.message);}}
+  if (action==='new-product') openProductEditor();
+  if (action==='edit-product') openProductEditor(data.products.find(p=>p.id===id));
+  if (action==='delete-product') {if(confirm('Удалить продукт из каталога и запасов?')){try{await api(`/api/products/${id}`,{method:'DELETE'});await refresh('Продукт удалён');}catch(e){toast(e.message);}}}
+  if (action==='new-pantry') openPantryEditor();
+  if (action==='edit-pantry') {const item=data.pantry.find(x=>x.id===id);if(item){const v=prompt(`Новое количество (${unitLabel(item.base_unit)})`,String(item.quantity));if(v!==null&&Number(v)>0){try{await api(`/api/pantry/${id}`,{method:'PUT',body:{product_id:item.product_id,quantity:Number(v),location:item.location||'Кухня',expires_on:item.expires_on||'',notes:item.notes||''}});await refresh('Количество обновлено');}catch(e){toast(e.message);}}}}
+  if (action==='delete-pantry') {if(confirm('Убрать эту запись из запасов?')){try{await api(`/api/pantry/${id}`,{method:'DELETE'});await refresh('Запас удалён');}catch(e){toast(e.message);}}}
+  if (action==='choose-recipe') openChooseRecipe(Number(el.dataset.day),el.dataset.meal);
+  if (action==='select-recipe' && pendingSlot) await setMeal(pendingSlot.day,pendingSlot.meal,id);
+  if (action==='toggle-lock') {
+    const slot=planFor(Number(el.dataset.day),el.dataset.meal);if(slot){try{await api('/api/plan/meal',{method:'POST',body:{day_index:slot.day_index,meal_type:slot.meal_type,recipe_id:slot.recipe_id,servings:slot.servings,locked:!slot.locked}});await refresh(slot.locked?'Блюдо откреплено':'Блюдо закреплено');}catch(e){toast(e.message);}}
+  }
+  if (action==='edit-portions') {
+    const slot=planFor(Number(el.dataset.day),el.dataset.meal);if(slot){const v=prompt('Сколько порций приготовить?',String(slot.servings));if(v!==null&&Number(v)>0){try{await api('/api/plan/meal',{method:'POST',body:{day_index:slot.day_index,meal_type:slot.meal_type,recipe_id:slot.recipe_id,servings:Number(v),locked:slot.locked}});await refresh('Количество порций обновлено');}catch(e){toast(e.message);}}}
+  }
+  if (action==='toggle-cart') {try{await api(`/api/cart/${id}/toggle`,{method:'POST'});await refresh();}catch(e){toast(e.message);}}
+  if (action==='add-store') {
+    const input=$('#new-store-name');const name=input.value.trim();if(!name)return;
+    try{await api('/api/stores',{method:'POST',body:{name,region:data.settings.region,city:data.settings.city}});const stores=[...new Set([...data.settings.stores,name])];await api('/api/settings',{method:'PUT',body:{...data.settings,stores,selected_store:name}});input.value='';await refresh('Магазин добавлен');}catch(e){toast(e.message);}
+  }
+  if (action==='delete-store') {if(confirm('Удалить магазин из справочника?')){try{await api(`/api/stores/${id}`,{method:'DELETE'});await refresh('Магазин удалён');}catch(e){toast(e.message);}}}
+}
+
+// Navigation and modal controls.
+document.addEventListener('click', async (event)=>{
+  const appearanceButton = event.target.closest('[data-appearance-key]');
+  if (appearanceButton && appearanceButton.tagName === 'BUTTON') {
+    updateAppearance(appearanceButton.dataset.appearanceKey, appearanceButton.dataset.value);
+    return;
+  }
+  if (event.target.closest('[data-reset-appearance]')) {
+    localState.appearance = {...APPEARANCE_DEFAULTS};
+    persistLocalState(); applyAppearance(); render(); toast('Оформление сброшено');
+    return;
+  }
+  const nav=event.target.closest('[data-view]');
+  if(nav){activeView=nav.dataset.view;render();$('#sidebar').classList.remove('open');return;}
+  const close=event.target.closest('[data-close]');if(close){closeDialog(close.dataset.close);return;}
+  const actionEl=event.target.closest('[data-action]');if(actionEl){if(actionEl.matches('input[type=checkbox]'))return;await actionClick(actionEl.dataset.action,actionEl);}
+});
+document.addEventListener('keydown', event => {
+  const card = event.target.closest('.recipe-card[role="button"], .mini-recipe[role="button"]');
+  if (card && (event.key === 'Enter' || event.key === ' ') && event.target === card) {
+    event.preventDefault(); openRecipeDetails(Number(card.dataset.id));
+  }
+});
+document.addEventListener('change', async (event)=>{
+  if (event.target.dataset.appearanceKey) updateAppearance(event.target.dataset.appearanceKey, event.target.value);
+  if (event.target.id === 'appearance-custom-color') updateAppearance('accent', event.target.value);
+  if(event.target.matches('input[data-action="toggle-cart"]')) {const id=Number(event.target.dataset.id);try{await api(`/api/cart/${id}/toggle`,{method:'POST'});await refresh();}catch(e){toast(e.message);}}
+});
+function setSidebarOpen(open) {
+  const sidebar = $('#sidebar');
+  const backdrop = $('#sidebar-backdrop');
+  const toggle = $('#mobile-menu');
+  sidebar.classList.toggle('open', !!open);
+  backdrop.hidden = !open;
+  toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+$('#mobile-menu').addEventListener('click', () => setSidebarOpen(!$('#sidebar').classList.contains('open')));
+$('#sidebar-backdrop').addEventListener('click', () => setSidebarOpen(false));
+window.addEventListener('keydown', event => { if (event.key === 'Escape') setSidebarOpen(false); });
+window.addEventListener('resize', () => { if (window.innerWidth > 850) setSidebarOpen(false); });
+if (window.matchMedia) { const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)'); systemThemeQuery.addEventListener?.('change', () => { if (getAppearance().theme === 'system') applyAppearance(); }); }
+
+// Progressive Web App: install on supported browsers and keep the app shell available offline.
+let deferredInstallPrompt = null;
+const installButton = $('#install-app');
+const installHelp = $('#install-instructions');
+function platformInstallInstructions() {
+  const ua = navigator.userAgent || '';
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  if (isAppleMobile) return 'На iPhone или iPad:\n1. Откройте эту страницу в Safari.\n2. Нажмите «Поделиться» (значок со стрелкой).\n3. Выберите «На экран Домой».\n4. Подтвердите добавление.';
+  if (isAndroid) return 'На Android:\n1. Откройте страницу в Chrome или другом поддерживаемом браузере.\n2. Откройте меню браузера (⋮).\n3. Нажмите «Установить приложение» или «Добавить на главный экран».\n4. Подтвердите установку.';
+  return 'На компьютере:\n• В Chrome или Edge нажмите значок установки в адресной строке либо откройте меню браузера и выберите «Установить приложение».\n• В Safari на macOS используйте меню «Файл» → «Добавить в Dock», если эта функция доступна.\n\nПосле установки «Лист» будет открываться в отдельном окне.';
+}
+installButton.addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try {
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') toast('Приложение добавлено на устройство');
+      else toast('Установка не завершена');
+    } catch (e) { toast('Откройте меню браузера, чтобы установить приложение'); }
+    deferredInstallPrompt = null;
+    return;
+  }
+  installHelp.textContent = platformInstallInstructions();
+  const dialog = $('#install-help-dialog');
+  if (dialog && !dialog.open) dialog.showModal();
+});
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.textContent = 'Установить';
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  installButton.textContent = 'Установлено';
+  installButton.disabled = true;
+  toast('«Лист» установлен на устройство');
+});
+// Установка PWA и офлайн-кэширование доступны в комплекте list-multiplatform-pwa.zip.
+document.addEventListener('change', async event=>{
+  if(event.target.id==='import-backup-file' && event.target.files?.[0]){
+    try {const backup=JSON.parse(await event.target.files[0].text());const candidate=backup.data||backup;if(!candidate.settings||!Array.isArray(candidate.products)||!Array.isArray(candidate.recipes)||!Array.isArray(candidate.plan)||!Array.isArray(candidate.pantry))throw new Error('Файл не похож на резервную копию приложения.');
+      if(!confirm('Заменить текущие данные содержимым резервной копии?')){event.target.value='';return;}
+      localState=candidate;if(!localState.appearance)localState.appearance={...APPEARANCE_DEFAULTS};persistLocalState();applyAppearance();await refresh('Резервная копия восстановлена');
+    } catch(e){toast(e.message||'Не удалось восстановить резервную копию.');} finally {event.target.value='';}
+  }
+});
+$('#recipe-form').addEventListener('submit',saveRecipe);
+$('#product-form').addEventListener('submit',saveProduct);
+$('#pantry-form').addEventListener('submit',savePantry);
+document.addEventListener('submit',event=>{if(event.target.id==='settings-form')saveSettings(event);});
+$('#add-ingredient').addEventListener('click',()=>addIngredientRow());
+$('#recipe-image-file').addEventListener('change',event=>uploadImage(event.target.files[0]));
+// Search controls are rendered only when the Recipes view is opened.
+// Delegate events from document so startup does not fail when those controls
+// are not present in the initial HTML.
+function applyRecipeFilters() {
+  const search = $('#recipe-search');
+  const filterSelect = $('#recipe-filter');
+  if (!search || !filterSelect) return;
+  const q = search.value.toLocaleLowerCase('ru');
+  const filter = filterSelect.value;
+  $$('.recipe-card').forEach(card => {
+    card.style.display = card.dataset.name.includes(q) && (filter === 'all' || card.dataset.meal === filter) ? '' : 'none';
+  });
+}
+document.addEventListener('input', event => {
+  if (event.target.id === 'recipe-search') applyRecipeFilters();
+});
+document.addEventListener('change', event => {
+  if (event.target.id === 'recipe-filter') applyRecipeFilters();
+});
+$('#product-image-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;if(file.size>8*1024*1024){toast('Файл больше 8 МБ');return;}const fd=new FormData();fd.append('file',file);try{const res=await api('/api/upload',{method:'POST',body:fd});$('#product-form').elements.image_url.value=res.url;toast('Фото загружено');}catch(e){toast(e.message);}});
+
+if (!localState.appearance) { localState.appearance = {...APPEARANCE_DEFAULTS}; persistLocalState(); }
+applyAppearance();
+(async()=>{try{data=await api('/api/bootstrap');render();}catch(e){$('#app-content').innerHTML=`<div class="panel panel-pad"><h2>Не удалось открыть данные</h2><p>${esc(e.message)}</p><p>Проверьте, разрешено ли этому браузеру хранить данные сайта. Резервную копию можно восстановить в настройках.</p></div>`;}})();
+
+</script>
+
+<script>
+// Register the service worker when hosted on HTTPS (GitHub Pages/Firebase Hosting).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(error => console.warn('Не удалось зарегистрировать офлайн-режим:', error));
+  });
+}
+</script>
+</body>
+</html>

@@ -8,7 +8,17 @@ import {
   query, where, limit, updateDoc, deleteDoc, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-const CONFIG_KEY = 'list_firebase_web_config_v1';
+// Firebase Web App configuration supplied for the user's project.
+// Firebase web apiKey is a public project identifier; access is enforced by Auth and Firestore Rules.
+const BUILT_IN_FIREBASE_CONFIG = Object.freeze({
+  apiKey: 'AIzaSyDc1wF9SZrWigXJCUNG1g_AQjjQV4jzfkY',
+  authDomain: 'list-2c914.firebaseapp.com',
+  projectId: 'list-2c914',
+  storageBucket: 'list-2c914.firebasestorage.app',
+  messagingSenderId: '352698961957',
+  appId: '1:352698961957:web:607ce5b251fdca55de2fcc',
+  measurementId: 'G-C57RG8QZ0X'
+});
 const SDK_VERSION = '13.5.1';
 const dirtyKey = uid => `list_firebase_unsynced_v1_${uid}`;
 function hasUnsyncedLocalState(uid) { try { return localStorage.getItem(dirtyKey(uid)) === '1'; } catch { return false; } }
@@ -25,7 +35,6 @@ function toast(message) {
   if (el) { el.textContent = message; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 3200); }
   else console.info(message);
 }
-function configText() { try { return localStorage.getItem(CONFIG_KEY) || ''; } catch { return ''; } }
 function currentBridge() { return window.ListAppBridge || null; }
 function stateRef(uid=activeUid) { return doc(db, 'users', uid, 'appData', 'main'); }
 function recipeCollectionRef() { return collection(db, 'recipeCollections'); }
@@ -43,18 +52,13 @@ function friendlyError(error) {
     'auth/user-not-found':'Аккаунт с таким адресом не найден.',
     'auth/wrong-password':'Неверный пароль.',
     'auth/too-many-requests':'Слишком много попыток. Попробуйте позже.',
-    'permission-denied':'Firestore запретил операцию. Проверьте правила безопасности.',
-    'unavailable':'Firebase временно недоступен. Проверьте интернет.'
+    'auth/operation-not-allowed':'В Firebase Authentication включи способ входа Email/Password.',
+    'auth/unauthorized-domain':'Добавь домен сайта в Authentication → Settings → Authorized domains.',
+    'permission-denied':'Firestore запретил операцию. Опубликуй приложенные firestore.rules.',
+    'not-found':'Cloud Firestore ещё не создан. Создай базу в Firebase Console.',
+    'unavailable':'Firebase временно недоступен. Проверь интернет.'
   };
   return map[code] || error?.message || 'Неизвестная ошибка Firebase.';
-}
-function parseConfig(raw) {
-  let value;
-  try { value = JSON.parse(raw); } catch { throw new Error('Вставьте корректный JSON-объект firebaseConfig.'); }
-  if (!value || typeof value !== 'object' || !value.apiKey || !value.authDomain || !value.projectId || !value.appId) {
-    throw new Error('В конфигурации нужны apiKey, authDomain, projectId и appId.');
-  }
-  return value;
 }
 async function initializeFirebase(config) {
   if (app) {
@@ -74,18 +78,16 @@ async function initializeFirebase(config) {
 }
 
 function basePanelHtml() {
-  const defaultConfig = '{\n  "apiKey": "...",\n  "authDomain": "ВАШ-ПРОЕКТ.firebaseapp.com",\n  "projectId": "ВАШ-ПРОЕКТ",\n  "appId": "..."\n}';
   return `
     <section class="panel settings-section list-firebase-panel" id="list-firebase-panel">
       <h2>Аккаунт и облачные подборки</h2>
       <p>У каждого аккаунта свои настройки, меню и рецепты. Облачная синхронизация запускается вручную.</p>
       <div class="list-fb-config" id="fb-config-area">
-        <label class="field"><span>Конфигурация веб-приложения Firebase</span><textarea id="fb-config-input" rows="5" spellcheck="false" placeholder='${esc(defaultConfig)}'></textarea></label>
-        <div class="list-fb-actions"><button class="button button-primary" type="button" data-fb-action="connect">Подключить Firebase</button><button class="button button-quiet button-small" type="button" data-fb-action="forget-config">Очистить конфигурацию</button></div>
-        <small>Конфигурация берётся в Firebase Console → Project settings → Your apps → SDK setup. Это публичные параметры веб-приложения, а не пароль.</small>
+        <div class="list-fb-status-line"><span id="fb-status" role="status">Подключаем Firebase проекта list-2c914…</span><span class="list-fb-version">SDK ${SDK_VERSION}</span></div>
+        <div class="list-fb-actions"><button class="button button-secondary button-small" type="button" data-fb-action="connect">Проверить подключение</button></div>
+        <small>Конфигурация Firebase уже встроена в приложение. Для аккаунтов включи Email/Password и создай Cloud Firestore в Firebase Console.</small>
       </div>
       <div class="list-fb-auth" id="fb-auth-area" hidden>
-        <div class="list-fb-status-line"><span id="fb-status" role="status">Firebase подключён.</span><span class="list-fb-version">SDK ${SDK_VERSION}</span></div>
         <div id="fb-signed-out">
           <div class="list-fb-form-grid">
             <label class="field"><span>Электронная почта</span><input id="fb-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
@@ -122,14 +124,9 @@ function injectPanel() {
   const form = content?.querySelector('#settings-form');
   if (!form || content.querySelector('#list-firebase-panel')) return;
   form.insertAdjacentHTML('afterend', basePanelHtml());
-  const configInput = $('#fb-config-input');
-  if (configInput) configInput.value = configText();
   populateRecipeOptions();
   updatePanel();
-  if (!sdkReady && configText()) {
-    try { initializeFirebase(parseConfig(configText())).catch(err => setStatus(friendlyError(err), true)); }
-    catch (error) { setStatus(error.message, true); }
-  }
+  if (sdkReady) setStatus(user ? `Вход выполнен: ${user.email || 'аккаунт Firebase'}.` : 'Firebase подключён к list-2c914. Войди или создай аккаунт.');
 }
 function populateRecipeOptions() {
   const select = $('#fb-recipe-select');
@@ -159,8 +156,6 @@ function updatePanel() {
   }
   const syncCopy = $('#fb-sync-copy', panel);
   if (syncCopy && user) syncCopy.textContent = localDirty ? 'Есть локальные изменения, которые ещё не отправлены в облако.' : 'Облачная копия синхронизирована или ещё не изменялась.';
-  if (sdkReady && !user) setStatus('Firebase подключён. Войди или создай аккаунт.');
-  if (user && db) loadCollections().catch(err => setStatus(friendlyError(err), true));
 }
 async function handleAuthChange(nextUser) {
   if (!nextUser) {
@@ -284,20 +279,9 @@ async function handleAction(button) {
   const action = button.dataset.fbAction;
   const id = button.dataset.id;
   if (action === 'connect') {
-    const raw = $('#fb-config-input')?.value || '';
-    const config = parseConfig(raw);
-    localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
-    await initializeFirebase(config);
-    setStatus('Firebase подключён. Теперь можно войти или зарегистрироваться.');
+    await initializeFirebase(BUILT_IN_FIREBASE_CONFIG);
+    setStatus('Firebase SDK подключён к проекту list-2c914. Теперь можно войти или создать аккаунт.');
     toast('Firebase подключён');
-  } else if (action === 'forget-config') {
-    if (user) await signOut(auth);
-    localStorage.removeItem(CONFIG_KEY);
-    if (authUnsubscribe) authUnsubscribe();
-    if (app) await deleteApp(app);
-    app = auth = db = null; user = null; activeUid = null; sdkReady = false; authUnsubscribe = null;
-    updatePanel();
-    setStatus('Конфигурация очищена. Локальный режим продолжает работать.');
   } else if (action === 'register') await registerAccount();
   else if (action === 'login') await loginAccount();
   else if (action === 'logout') await signOut(auth);
@@ -365,9 +349,11 @@ observeSettingsPage();
 window.addEventListener('load', observeSettingsPage);
 setInterval(observeSettingsPage, 1200);
 
-// Restore Firebase config from this browser. If the device is offline, the local app still works.
-const savedConfig = configText();
-if (savedConfig) {
-  try { await initializeFirebase(parseConfig(savedConfig)); }
-  catch (error) { console.warn('Firebase не подключён:', error); setStatus(friendlyError(error), true); }
+// Automatically connect to the configured Firebase project. Local app features remain available offline.
+try {
+  await initializeFirebase(BUILT_IN_FIREBASE_CONFIG);
+  setStatus('Firebase SDK подключён к проекту list-2c914. Включи Email/Password и создай Firestore, чтобы активировать аккаунты.');
+} catch (error) {
+  console.warn('Firebase не подключён:', error);
+  setStatus(friendlyError(error), true);
 }

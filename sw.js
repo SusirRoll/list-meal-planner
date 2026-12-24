@@ -1,4 +1,4 @@
-const CACHE_NAME = 'list-meal-planner-pwa-v12';
+const CACHE_NAME = 'list-meal-planner-pwa-v13';
 const APP_SHELL = [
   './', './index.html', './firebase-integration.js', './manifest.webmanifest', './recipes.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'

@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validRecipeCollection() {
+      return request.resource.data.keys().hasOnly([
+          'ownerUid', 'ownerName', 'title', 'description', 'visibility',
+          'recipeCount', 'recipes', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'ownerName', 'title', 'description', 'visibility',
+          'recipeCount', 'recipes', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerName is string
+        && request.resource.data.ownerName.size() <= 60
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.visibility in ['private', 'public']
+        && request.resource.data.recipes is list
+        && request.resource.data.recipes.size() > 0
+        && request.resource.data.recipes.size() <= 80
+        && request.resource.data.recipeCount == request.resource.data.recipes.size();
+    }
+
+    match /users/{userId}/appData/{docId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && docId == 'main'
+        && request.resource.data.keys().hasOnly(['state', 'updatedAt'])
+        && request.resource.data.state is map;
+      allow delete: if false;
+    }
+
+    match /recipeCollections/{collectionId} {
+      allow get, list: if resource.data.visibility == 'public'
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && validRecipeCollection();
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && validRecipeCollection();
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

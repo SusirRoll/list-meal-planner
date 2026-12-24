@@ -1087,7 +1087,7 @@ body[data-motion="reduced"] #seasonal-layer { display:none !important; }
   top: auto;
   margin: 0;
 }
-.brand-mark { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.brand-mark { cursor: default; -webkit-tap-highlight-color: transparent; }
 .brand-mark:focus-visible { outline: 2px solid var(--accent, var(--green)); outline-offset: 3px; }
 .brand-mark svg { transform:none; overflow:visible; }
 .brand-mark .brand-wing { transform-box:view-box; transform-origin:9px 24px; backface-visibility:visible; }
@@ -1185,13 +1185,76 @@ html, body, .sidebar, .main-area, .content-wrap {
 .brand-mark .brand-wing { transition:transform .1s ease; }
 .brand-mark.flapping { box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 20%,transparent); }
 
+
+/* Rare leaf-to-butterfly transformation. */
+.brand-mark { isolation:isolate; overflow:visible; }
+.brand-mark svg { overflow:visible; }
+.brand-leaf-symbol, .brand-butterfly-symbol { transform-origin:50% 50%; transition:opacity .22s ease, transform .22s ease; }
+.brand-leaf-symbol { opacity:1; transform:scale(1) rotate(0); }
+.brand-butterfly-symbol { opacity:0; transform:scale(.45) rotate(-12deg); pointer-events:none; }
+.brand-mark.is-butterfly .brand-leaf-symbol { opacity:0; transform:scale(.45) rotate(16deg); }
+.brand-mark.is-butterfly .brand-butterfly-symbol { opacity:1; transform:scale(1) rotate(0); }
+.brand-butterfly-symbol .butterfly-wing { fill:color-mix(in srgb,var(--accent,#39684f) 62%,#ffffff); stroke:#f5f8ee; stroke-width:1.25; stroke-linejoin:round; transform-box:view-box; }
+.brand-butterfly-symbol .butterfly-wing-left { transform-origin:15px 15px; }
+.brand-butterfly-symbol .butterfly-wing-right { transform-origin:17px 15px; }
+.brand-butterfly-symbol .butterfly-body, .brand-butterfly-symbol path:not(.butterfly-wing) { fill:none; stroke:#f5f8ee; stroke-width:1.25; stroke-linecap:round; }
+.brand-mark.is-butterfly .butterfly-wing-left { animation:list-butterfly-left .2s ease-in-out 6; }
+.brand-mark.is-butterfly .butterfly-wing-right { animation:list-butterfly-right .2s ease-in-out 6; }
+@keyframes list-butterfly-left { 0%,100%{transform:rotate(0) scaleY(1)} 50%{transform:rotate(-25deg) scaleY(.66)} }
+@keyframes list-butterfly-right { 0%,100%{transform:rotate(0) scaleY(1)} 50%{transform:rotate(25deg) scaleY(.66)} }
+@media (prefers-reduced-motion:reduce) {
+  .brand-leaf-symbol,.brand-butterfly-symbol { transition:none; }
+  .brand-mark.is-butterfly .butterfly-wing { animation:none !important; }
+  /* An explicit in-app choice to enable motion takes precedence over the OS preference. */
+  body[data-motion="normal"] .brand-mark.is-butterfly .butterfly-wing-left { animation:list-butterfly-left .2s ease-in-out 6 !important; }
+  body[data-motion="normal"] .brand-mark.is-butterfly .butterfly-wing-right { animation:list-butterfly-right .2s ease-in-out 6 !important; }
+}
+
 </style>
+
+<style>
+.list-firebase-panel { margin-top:16px; }
+.list-firebase-panel h3 { margin:18px 0 5px; font-size:14px; }
+.list-firebase-panel h4 { margin:0 0 9px; font-size:12px; }
+.list-fb-config, .list-fb-auth { display:grid; gap:12px; margin-top:12px; }
+.list-fb-config textarea { width:100%; min-height:112px; resize:vertical; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:11px; padding:11px; font:11px/1.5 ui-monospace,monospace; }
+.list-fb-config small, .list-fb-footnote, .list-fb-sync small, .list-fb-user small { color:var(--muted); font-size:10px; line-height:1.55; }
+.list-fb-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.list-fb-status-line { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; background:var(--surface-soft); color:var(--muted); font-size:11px; }
+#fb-status[data-error="true"] { color:var(--danger,#c45b50); }
+.list-fb-version { font-size:9px; opacity:.7; white-space:nowrap; }
+.list-fb-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.list-fb-user { display:flex; align-items:center; gap:10px; padding:11px; border:1px solid var(--line); border-radius:12px; }
+.list-fb-user > div:nth-child(2) { min-width:0; display:grid; gap:3px; flex:1; }
+.list-fb-user strong { font-size:12px; overflow-wrap:anywhere; }
+.list-fb-avatar { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:white; background:var(--accent); font-weight:800; }
+.list-fb-sync { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:13px; border:1px solid var(--line); border-radius:12px; }
+.list-fb-sync > div { display:grid; gap:4px; }
+.list-fb-sync strong { font-size:12px; }
+.list-fb-divider { height:1px; background:var(--line); margin:18px 0 12px; }
+.list-fb-recipe-picker { margin-top:12px; }
+.list-fb-recipe-picker select { min-height:150px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:11px; padding:8px; }
+.list-fb-checkbox { display:flex; align-items:center; gap:8px; color:var(--ink); font-size:11px; margin-top:12px; }
+.list-fb-collection-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+.list-fb-list { display:grid; gap:9px; }
+.list-fb-collection-card { border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:12px; min-width:0; }
+.list-fb-collection-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.list-fb-collection-head strong { font-size:11px; overflow-wrap:anywhere; }
+.list-fb-chip { flex:0 0 auto; border-radius:20px; padding:3px 7px; color:var(--accent); background:var(--accent-soft); font-size:9px; }
+.list-fb-collection-card p { color:var(--muted); font-size:10px; line-height:1.5; margin:7px 0; }
+.list-fb-collection-card small { color:var(--muted); font-size:9px; }
+.list-fb-card-actions { margin-top:9px; }
+.list-fb-empty { color:var(--muted); font-size:10px; border:1px dashed var(--line); border-radius:10px; padding:12px; }
+.list-fb-footnote { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
+@media(max-width:760px) { .list-fb-form-grid,.list-fb-collection-columns { grid-template-columns:1fr; } }
+</style>
+
 </head>
 <body>
   <div class="app-layout">
     <aside class="sidebar" id="sidebar">
       <div class="brand-row">
-        <div class="brand-mark" role="button" tabindex="0" aria-label="Листик машет крылышками"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="brand-wing"><path d="M8 6.5c5.8 0 10.1 3.8 10.1 9.2 0 5.2-4.1 9.1-9.2 9.1-.6-7.9-1.6-12.1-.9-18.3Z"/></g><path class="brand-stem" d="M12.1 23.7c2.8-6.1 6.4-10.3 12.4-14.2"/></svg></div>
+        <div class="brand-mark" aria-label="Лист"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="brand-leaf-symbol"><path d="M8 6.5c5.8 0 10.1 3.8 10.1 9.2 0 5.2-4.1 9.1-9.2 9.1-.6-7.9-1.6-12.1-.9-18.3Z"/><path class="brand-stem" d="M12.1 23.7c2.8-6.1 6.4-10.3 12.4-14.2"/></g><g class="brand-butterfly-symbol" aria-hidden="true"><path class="butterfly-wing butterfly-wing-left" d="M15.2 14.8C10.8 5.2 3.6 6.4 4.4 13.2c.5 4.5 5.4 7.3 10.8 3.9Z"/><path class="butterfly-wing butterfly-wing-right" d="M16.8 14.8c4.4-9.6 11.6-8.4 10.8-1.6-.5 4.5-5.4 7.3-10.8 3.9Z"/><path class="butterfly-body" d="M16 13.4v13.2M15.4 13.7 12.8 9.5M16.6 13.7l2.6-4.2"/></g></svg></div>
         <div><div class="brand-name">лист</div><div class="brand-caption">планировщик питания</div></div>
       </div>
       <div class="nav-label">ПЛАНИРОВАНИЕ</div>
@@ -1313,7 +1376,9 @@ html, body, .sidebar, .main-area, .content-wrap {
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>
 // Browser-only storage adapter. This replaces the FastAPI endpoints with localStorage.
-const LOCAL_STORAGE_KEY = 'list_meal_planner_data_v1';
+let LOCAL_STORAGE_KEY = 'list_meal_planner_data_v1_guest';
+const LEGACY_LOCAL_STORAGE_KEY = 'list_meal_planner_data_v1';
+let activeAccountUid = null;
 const SEED_DATA = {"settings":{"budget":180.0,"people":2,"region":"Минская область","city":"Минск","store_mode":"one","selected_store":"Евроопт","stores":["Евроопт","Гиппо","Корона","Санта","Соседи","Доброном","Копеечка","Алми","Виталюр"],"meals":["breakfast","lunch","dinner"],"equipment":["stove","oven","multicooker","microwave","blender"],"excluded":[]},"products":[{"id":8,"name":"Мука","category":"Бакалея","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":2.4,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":16,"name":"Растительное масло","category":"Бакалея","brand":"","base_unit":"ml","package_qty":900.0,"package_unit":"ml","price":5.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":14,"name":"Макароны","category":"Крупы","brand":"","base_unit":"g","package_qty":450.0,"package_unit":"g","price":2.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":9,"name":"Овсяные хлопья","category":"Крупы","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":2.7,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":2,"name":"Рис","category":"Крупы","brand":"","base_unit":"g","package_qty":900.0,"package_unit":"g","price":3.4,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":7,"name":"Молоко","category":"Молочные продукты","brand":"","base_unit":"ml","package_qty":1000.0,"package_unit":"l","price":3.2,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":20,"name":"Сметана","category":"Молочные продукты","brand":"","base_unit":"g","package_qty":300.0,"package_unit":"g","price":3.3,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":13,"name":"Сыр","category":"Молочные продукты","brand":"","base_unit":"g","package_qty":200.0,"package_unit":"g","price":4.6,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":10,"name":"Творог","category":"Молочные продукты","brand":"","base_unit":"g","package_qty":300.0,"package_unit":"g","price":3.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":6,"name":"Яйца","category":"Молочные продукты","brand":"","base_unit":"шт","package_qty":10.0,"package_unit":"шт","price":4.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":1,"name":"Куриное филе","category":"Мясо и птица","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":12.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":15,"name":"Фарш","category":"Мясо и птица","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":7.5,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":19,"name":"Капуста","category":"Овощи","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":2.4,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":5,"name":"Картофель","category":"Овощи","brand":"","base_unit":"g","package_qty":2500.0,"package_unit":"kg","price":4.5,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":4,"name":"Лук","category":"Овощи","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":1.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":3,"name":"Морковь","category":"Овощи","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":2.2,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":12,"name":"Огурцы","category":"Овощи","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":3.8,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":11,"name":"Помидоры","category":"Овощи","brand":"","base_unit":"g","package_qty":500.0,"package_unit":"g","price":4.5,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":17,"name":"Бананы","category":"Фрукты","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":4.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."},{"id":18,"name":"Яблоки","category":"Фрукты","brand":"","base_unit":"g","package_qty":1000.0,"package_unit":"kg","price":3.9,"store":"Евроопт","region":"Минская область","source":"Демо-данные","confirmed":0,"updated_at":"2026-12-24","image_url":"","notes":"Примерная цена. Проверьте перед покупкой."}],"recipes":[{"id":5,"name":"Картофельная запеканка с фаршем","description":"Удобно приготовить сразу на несколько порций.","meal_type":"dinner","servings":2,"prep_time":15,"cook_time":35,"equipment":["oven","stove"],"ingredients":[{"product_id":5,"name":"Картофель","quantity":500,"unit":"g"},{"product_id":15,"name":"Фарш","quantity":250,"unit":"g"},{"product_id":4,"name":"Лук","quantity":60,"unit":"g"},{"product_id":20,"name":"Сметана","quantity":80,"unit":"g"}],"steps":["Отварите картофель и приготовьте пюре.","Обжарьте фарш с луком.","Выложите слоями в форму, добавьте сметану и запекайте 20 минут."],"allergens":["Молоко"],"image_url":"","favorite":false,"meal_label":"Ужин","estimated_cost":5.64},{"id":9,"name":"Куриный суп с картофелем","description":"Домашний суп на обед.","meal_type":"lunch","servings":2,"prep_time":10,"cook_time":30,"equipment":["stove"],"ingredients":[{"product_id":1,"name":"Куриное филе","quantity":180,"unit":"g"},{"product_id":5,"name":"Картофель","quantity":250,"unit":"g"},{"product_id":3,"name":"Морковь","quantity":60,"unit":"g"},{"product_id":4,"name":"Лук","quantity":50,"unit":"g"}],"steps":["Нарежьте курицу и поставьте вариться.","Добавьте нарезанный картофель.","Добавьте морковь и лук, варите до готовности."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Обед","estimated_cost":2.99},{"id":6,"name":"Макароны с курицей и сыром","description":"Сытный ужин из доступных продуктов.","meal_type":"dinner","servings":2,"prep_time":10,"cook_time":20,"equipment":["stove"],"ingredients":[{"product_id":14,"name":"Макароны","quantity":180,"unit":"g"},{"product_id":1,"name":"Куриное филе","quantity":220,"unit":"g"},{"product_id":13,"name":"Сыр","quantity":60,"unit":"g"},{"product_id":20,"name":"Сметана","quantity":60,"unit":"g"}],"steps":["Отварите макароны до готовности.","Обжарьте кусочки курицы.","Смешайте с макаронами, сметаной и тёртым сыром."],"allergens":["Молоко"],"image_url":"","favorite":false,"meal_label":"Ужин","estimated_cost":6.04},{"id":7,"name":"Овощной салат с яйцом","description":"Свежий салат как лёгкий обед или гарнир.","meal_type":"lunch","servings":2,"prep_time":10,"cook_time":10,"equipment":[],"ingredients":[{"product_id":11,"name":"Помидоры","quantity":160,"unit":"g"},{"product_id":12,"name":"Огурцы","quantity":160,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":2,"unit":"шт"},{"product_id":16,"name":"Растительное масло","quantity":10,"unit":"ml"}],"steps":["Сварите яйца вкрутую.","Нарежьте овощи и яйца.","Заправьте маслом и перемешайте."],"allergens":["Яйца"],"image_url":"","favorite":false,"meal_label":"Обед","estimated_cost":3.68},{"id":1,"name":"Овсяная каша с бананом","description":"Тёплый завтрак на каждый день.","meal_type":"breakfast","servings":2,"prep_time":5,"cook_time":10,"equipment":["stove"],"ingredients":[{"product_id":9,"name":"Овсяные хлопья","quantity":100,"unit":"g"},{"product_id":7,"name":"Молоко","quantity":300,"unit":"ml"},{"product_id":17,"name":"Бананы","quantity":160,"unit":"g"}],"steps":["Влейте молоко в кастрюлю и нагрейте.","Добавьте овсяные хлопья и варите 5–7 минут.","Нарежьте банан и добавьте перед подачей."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":2.28},{"id":8,"name":"Оладьи","description":"Простые домашние оладьи.","meal_type":"breakfast","servings":2,"prep_time":10,"cook_time":15,"equipment":["stove"],"ingredients":[{"product_id":7,"name":"Молоко","quantity":200,"unit":"ml"},{"product_id":8,"name":"Мука","quantity":140,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":1,"unit":"шт"},{"product_id":20,"name":"Сметана","quantity":50,"unit":"g"}],"steps":["Смешайте молоко, яйцо и муку.","Оставьте тесто на 5 минут.","Жарьте небольшие оладьи с двух сторон."],"allergens":["Молоко","Яйца"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":2.01},{"id":3,"name":"Омлет с помидорами","description":"Быстрый сытный омлет.","meal_type":"breakfast","servings":2,"prep_time":5,"cook_time":10,"equipment":["stove"],"ingredients":[{"product_id":6,"name":"Яйца","quantity":4,"unit":"шт"},{"product_id":7,"name":"Молоко","quantity":80,"unit":"ml"},{"product_id":11,"name":"Помидоры","quantity":120,"unit":"g"}],"steps":["Взбейте яйца с молоком.","Нарежьте помидоры и выложите на сковороду.","Залейте яйцами и готовьте под крышкой."],"allergens":["Яйца","Молоко"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":3.26},{"id":4,"name":"Рис с курицей и овощами","description":"Полноценный обед в одной сковороде.","meal_type":"lunch","servings":2,"prep_time":10,"cook_time":25,"equipment":["stove"],"ingredients":[{"product_id":1,"name":"Куриное филе","quantity":300,"unit":"g"},{"product_id":2,"name":"Рис","quantity":160,"unit":"g"},{"product_id":3,"name":"Морковь","quantity":80,"unit":"g"},{"product_id":4,"name":"Лук","quantity":60,"unit":"g"},{"product_id":16,"name":"Растительное масло","quantity":15,"unit":"ml"}],"steps":["Нарежьте курицу и овощи.","Обжарьте лук, морковь и курицу.","Добавьте рис и воду, готовьте под крышкой до мягкости."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Обед","estimated_cost":4.86},{"id":12,"name":"Рисовая каша с яблоком","description":"Нежная каша с кусочками яблока.","meal_type":"breakfast","servings":2,"prep_time":5,"cook_time":20,"equipment":["stove"],"ingredients":[{"product_id":2,"name":"Рис","quantity":100,"unit":"g"},{"product_id":7,"name":"Молоко","quantity":250,"unit":"ml"},{"product_id":18,"name":"Яблоки","quantity":120,"unit":"g"}],"steps":["Промойте рис.","Варите рис в молоке на слабом огне.","Добавьте нарезанное яблоко и доведите до готовности."],"allergens":["Молоко"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":1.65},{"id":2,"name":"Сырники","description":"Нежные сырники из творога с хрустящей корочкой.","meal_type":"breakfast","servings":2,"prep_time":10,"cook_time":15,"equipment":["stove"],"ingredients":[{"product_id":10,"name":"Творог","quantity":300,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":1,"unit":"шт"},{"product_id":8,"name":"Мука","quantity":35,"unit":"g"}],"steps":["Разомните творог и смешайте с яйцом.","Добавьте муку, сформируйте небольшие сырники.","Обжарьте на небольшом количестве масла до золотистой корочки."],"allergens":["Молоко","Яйца"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":4.46},{"id":11,"name":"Творожная запеканка","description":"Мягкая запеканка для завтрака или десерта.","meal_type":"breakfast","servings":2,"prep_time":10,"cook_time":30,"equipment":["oven"],"ingredients":[{"product_id":10,"name":"Творог","quantity":250,"unit":"g"},{"product_id":6,"name":"Яйца","quantity":1,"unit":"шт"},{"product_id":8,"name":"Мука","quantity":25,"unit":"g"},{"product_id":20,"name":"Сметана","quantity":50,"unit":"g"}],"steps":["Смешайте творог, яйцо и муку.","Переложите массу в форму и смажьте сметаной.","Запекайте до румяной корочки."],"allergens":["Молоко","Яйца"],"image_url":"","favorite":false,"meal_label":"Завтрак","estimated_cost":4.34},{"id":10,"name":"Тушёная капуста с картофелем","description":"Простой овощной ужин.","meal_type":"dinner","servings":2,"prep_time":10,"cook_time":30,"equipment":["stove"],"ingredients":[{"product_id":19,"name":"Капуста","quantity":300,"unit":"g"},{"product_id":5,"name":"Картофель","quantity":250,"unit":"g"},{"product_id":3,"name":"Морковь","quantity":70,"unit":"g"},{"product_id":4,"name":"Лук","quantity":60,"unit":"g"},{"product_id":16,"name":"Растительное масло","quantity":15,"unit":"ml"}],"steps":["Нашинкуйте капусту и нарежьте овощи.","Слегка обжарьте лук и морковь.","Добавьте картофель и капусту, тушите до мягкости."],"allergens":[],"image_url":"","favorite":false,"meal_label":"Ужин","estimated_cost":1.53}],"pantry":[],"plan":[],"summary":{"week_start":"2026-12-21","plan_count":0,"planned_meals":0,"used_cost":0.0,"checkout_cost":0.0,"budget":180.0,"budget_remaining":180.0,"cart_count":0,"unknown_prices":0,"cart":[],"recipe_costs":[]},"stores":[{"id":8,"name":"Алми","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":9,"name":"Виталюр","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":2,"name":"Гиппо","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":6,"name":"Доброном","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":1,"name":"Евроопт","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":7,"name":"Копеечка","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":3,"name":"Корона","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":4,"name":"Санта","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"},{"id":5,"name":"Соседи","region":"Беларусь","city":"","address":"","catalog_url":"","price_status":"manual"}],"equipment_labels":{"stove":"Плита","oven":"Духовка","multicooker":"Мультиварка","microwave":"Микроволновка","blender":"Блендер","air_fryer":"Аэрогриль"},"meal_labels":{"breakfast":"Завтрак","lunch":"Обед","dinner":"Ужин"},"day_labels":["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],"week_start":"2026-12-21"};
 let localState = null;
 
@@ -1351,12 +1416,22 @@ function freshState() {
   };
 }
 function persistLocalState() {
-  try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localState)); return true; }
-  catch (e) { console.warn('Не удалось сохранить данные в localStorage', e); toast('Не удалось сохранить данные. Возможно, переполнено хранилище браузера.'); return false; }
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localState));
+    if (window && typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('list:local-change', {detail:{storageKey:LOCAL_STORAGE_KEY}}));
+    }
+    return true;
+  } catch (e) { console.warn('Не удалось сохранить данные в localStorage', e); const toastNode = document.getElementById('toast'); if (toastNode) { toastNode.textContent = 'Не удалось сохранить данные. Возможно, хранилище браузера недоступно или переполнено.'; toastNode.classList.add('show'); } return false; }
 }
 function loadLocalState() {
   try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    let raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    // Migrate data from the earlier single-profile version into the guest profile.
+    if (!raw && LOCAL_STORAGE_KEY === 'list_meal_planner_data_v1_guest') {
+      raw = localStorage.getItem(LEGACY_LOCAL_STORAGE_KEY);
+      if (raw) localStorage.setItem(LOCAL_STORAGE_KEY, raw);
+    }
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.settings && Array.isArray(parsed.products) && Array.isArray(parsed.recipes)) return parsed;
@@ -2014,13 +2089,25 @@ function saveSettingsForm(form) {
 }
 async function saveSettings(event) {
   event.preventDefault();
-  const form = event.currentTarget;
+  // The submit listener is delegated from document; use event.target, not currentTarget.
+  const form = event.target instanceof HTMLFormElement ? event.target : event.target?.closest?.('#settings-form');
+  if (!form) { toast('Не удалось найти форму настроек.'); return; }
   try {
     saveSettingsForm(form);
     data = makeBootstrap();
     render();
-    toast('Настройки сохранены');
-  } catch (e) { toast(e.message || 'Не удалось сохранить настройки.'); }
+    // render() rebuilds the settings form, so set the success state afterwards.
+    const savedStatus = document.querySelector('#settings-save-state');
+    if (savedStatus) {
+      savedStatus.textContent = 'Настройки успешно сохранены в текущем профиле';
+      savedStatus.dataset.saved = 'true';
+    }
+    toast('Настройки сохранены в текущем профиле');
+  } catch (e) {
+    const status = document.querySelector('#settings-save-state');
+    if (status) { status.textContent = e.message || 'Не удалось сохранить настройки'; status.dataset.saved = 'false'; }
+    toast(e.message || 'Не удалось сохранить настройки.');
+  }
 }
 async function uploadImage(file) {
   if (!file) return;
@@ -2433,7 +2520,7 @@ document.addEventListener('change', async event=>{
 $('#recipe-form').addEventListener('submit',saveRecipe);
 $('#product-form').addEventListener('submit',saveProduct);
 $('#pantry-form').addEventListener('submit',savePantry);
-document.addEventListener('submit',event=>{if(event.target.id==='settings-form')saveSettings(event);});
+document.addEventListener('submit',event=>{const form=event.target;if(form && form.id==='settings-form')saveSettings(event);});
 $('#add-ingredient').addEventListener('click',()=>addIngredientRow());
 $('#recipe-image-file').addEventListener('change',event=>uploadImage(event.target.files[0]));
 // Search controls are rendered only when the Recipes view is opened.
@@ -2496,6 +2583,59 @@ seasonalClockTimer = window.setInterval(() => {
 }, 60000);
 (async()=>{try{data=await api('/api/bootstrap');render();}catch(e){$('#app-content').innerHTML=`<div class="panel panel-pad"><h2>Не удалось открыть данные</h2><p>${esc(e.message)}</p><p>Проверьте, разрешено ли этому браузеру хранить данные сайта. Резервную копию можно восстановить в настройках.</p></div>`;}})();
 
+
+// Public bridge used by the Firebase module. Local data stays isolated by account UID.
+window.ListAppBridge = {
+  getActiveUid() { return activeAccountUid; },
+  getState() { return clone(localState); },
+  getRecipes() { return localState.recipes.map(r => ({id:Number(r.id), name:String(r.name||''), meal_type:r.meal_type||'dinner'})); },
+  exportRecipes() { return recipeFileObject(); },
+  exportRecipesByIds(ids) {
+    const wanted = new Set((ids || []).map(x => Number(x)));
+    const names = new Set(localState.recipes.filter(r => wanted.has(Number(r.id))).map(r => normalizedRecipeKey(r.name)));
+    const full = recipeFileObject();
+    return {...full, recipes:full.recipes.filter(r => names.has(normalizedRecipeKey(r.name)))};
+  },
+  importRecipes(payload, mode='merge') {
+    const result = importRecipeCollection(payload, mode);
+    data = makeBootstrap();
+    render();
+    return result;
+  },
+  switchAccount(uid, cloudState=null) {
+    // Save the profile being left before changing the storage namespace.
+    persistLocalState();
+    activeAccountUid = uid ? String(uid) : null;
+    LOCAL_STORAGE_KEY = activeAccountUid
+      ? `list_meal_planner_data_v1_user_${activeAccountUid}`
+      : 'list_meal_planner_data_v1_guest';
+    let next = null;
+    if (cloudState && typeof cloudState === 'object') {
+      next = clone(cloudState);
+    } else {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) next = JSON.parse(raw);
+      } catch (error) { console.warn('Не удалось загрузить локальный профиль аккаунта', error); }
+    }
+    if (!next || !next.settings || !Array.isArray(next.products) || !Array.isArray(next.recipes)) next = freshState();
+    if (!Array.isArray(next.pantry)) next.pantry = [];
+    if (!Array.isArray(next.plan)) next.plan = [];
+    if (!Array.isArray(next.stores)) next.stores = [];
+    if (!next.cartStatus || typeof next.cartStatus !== 'object') next.cartStatus = {};
+    if (!next.appearance) next.appearance = {...APPEARANCE_DEFAULTS};
+    else next.appearance = {...APPEARANCE_DEFAULTS, ...next.appearance};
+    localState = next;
+    data = makeBootstrap();
+    persistLocalState();
+    applyAppearance();
+    render();
+    updateSeasonalStatus();
+    window.dispatchEvent(new CustomEvent('list:account-change', {detail:{uid:activeAccountUid}}));
+    return true;
+  }
+};
+
 </script>
 
 
@@ -2503,87 +2643,86 @@ seasonalClockTimer = window.setInterval(() => {
 
 
 <script>
-/* The plate gently moves away from a mouse/pen pointer and returns to its resting spot. */
+/* Gentle plate avoidance: small displacement only, calculated from the resting centre. */
 (() => {
   let pointer = null;
-  let currentX = 0, currentY = 0;
-  let frame = 0;
-  let knownWrap = null;
+  let currentX = 0;
+  let currentY = 0;
+  let raf = 0;
   const reduceMotion = () => document.body.dataset.motion === 'reduced';
-  function reset() {
-    pointer = null;
-    currentX = 0; currentY = 0;
-    const wrap = document.querySelector('.hero-plate-wrap');
-    if (!wrap) return;
-    knownWrap = wrap;
-    wrap.style.setProperty('--plate-evade-x','0px');
-    wrap.style.setProperty('--plate-evade-y','0px');
-  }
   function update() {
-    frame = 0;
-    const art = document.querySelector('.hero-art');
-    const wrap = art?.querySelector('.hero-plate-wrap');
-    if (!wrap || !art || !pointer || reduceMotion()) { reset(); return; }
-    if (knownWrap !== wrap) { knownWrap = wrap; currentX = 0; currentY = 0; }
+    raf = 0;
+    const wrap = document.querySelector('.hero-plate-wrap');
+    const art = wrap?.closest('.hero-art');
+    if (!wrap || !art || !pointer || reduceMotion()) {
+      currentX = currentY = 0;
+      if (wrap) {
+        wrap.style.setProperty('--plate-evade-x', '0px');
+        wrap.style.setProperty('--plate-evade-y', '0px');
+      }
+      return;
+    }
     const rect = wrap.getBoundingClientRect();
     const cx = rect.left + rect.width / 2 - currentX;
     const cy = rect.top + rect.height / 2 - currentY;
     let dx = cx - pointer.x;
     let dy = cy - pointer.y;
-    const distance = Math.hypot(dx,dy);
-    const radius = 330;
+    const distance = Math.hypot(dx, dy);
+    const radius = 160;
     if (distance >= radius) {
-      currentX = 0; currentY = 0;
+      currentX = currentY = 0;
     } else {
       if (distance < 1) { dx = 1; dy = -1; }
-      const length = Math.max(1,Math.hypot(dx,dy));
-      const force = 112 * Math.pow(1 - distance/radius, .62);
-      currentX = Math.max(-88,Math.min(88,dx/length*force));
-      currentY = Math.max(-64,Math.min(64,dy/length*force));
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const amount = 8 * Math.pow(1 - distance / radius, 1.15);
+      currentX = Math.max(-8, Math.min(8, dx / len * amount));
+      currentY = Math.max(-6, Math.min(6, dy / len * amount));
     }
-    wrap.style.setProperty('--plate-evade-x',`${currentX.toFixed(1)}px`);
-    wrap.style.setProperty('--plate-evade-y',`${currentY.toFixed(1)}px`);
+    wrap.style.setProperty('--plate-evade-x', `${currentX.toFixed(1)}px`);
+    wrap.style.setProperty('--plate-evade-y', `${currentY.toFixed(1)}px`);
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
-  const trackPointer = event => {
+  function schedule() { if (!raf) raf = requestAnimationFrame(update); }
+  window.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
-    pointer = {x:event.clientX,y:event.clientY};
+    pointer = {x:event.clientX, y:event.clientY};
     schedule();
-  };
-  document.addEventListener('pointermove', trackPointer, {passive:true, capture:true});
-  window.addEventListener('pointerout', event => { if (!event.relatedTarget) { pointer=null; schedule(); } }, {passive:true});
-  window.addEventListener('blur', reset);
-  window.addEventListener('resize', reset, {passive:true});
-  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  }, {passive:true});
+  window.addEventListener('pointerleave', () => { pointer = null; schedule(); }, {passive:true});
+  window.addEventListener('blur', () => { pointer = null; schedule(); });
+  window.addEventListener('resize', schedule, {passive:true});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pointer = null; schedule(); } });
 })();
 
-/* The leaf wing flaps on a quiet random interval and immediately after every activation. */
+/* The leaf briefly becomes a butterfly only once every few minutes. */
 (() => {
   const mark = document.querySelector('.brand-mark');
   if (!mark) return;
   const reduced = () => document.body.dataset.motion === 'reduced';
-  let removeTimer = 0;
-  function flap() {
-    if (reduced()) return;
-    mark.classList.remove('flapping');
-    const wing = mark.querySelector('.brand-wing');
-    if (wing) { void wing.getBoundingClientRect(); }
+  let activeTimer = 0;
+  function transformIntoButterfly() {
+    if (reduced() || document.hidden) return;
+    mark.classList.remove('is-butterfly');
     void mark.offsetWidth;
-    mark.classList.add('flapping');
-    window.clearTimeout(removeTimer);
-    removeTimer = window.setTimeout(() => mark.classList.remove('flapping'), 1080);
+    mark.classList.add('is-butterfly');
+    mark.setAttribute('aria-label', 'Лист превращается в бабочку');
+    window.clearTimeout(activeTimer);
+    activeTimer = window.setTimeout(() => {
+      mark.classList.remove('is-butterfly');
+      mark.setAttribute('aria-label', 'Лист');
+    }, 2200);
   }
-  mark.addEventListener('click', flap);
-  mark.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); flap(); }
-  });
-  const schedule = () => {
-    const delay = 5200 + Math.random() * 5600;
-    window.setTimeout(() => { if (!document.hidden) flap(); schedule(); }, delay);
-  };
-  schedule();
+  function scheduleNext() {
+    // Random interval between 5 and 12 minutes; this should feel like a rare little surprise.
+    const delay = 300000 + Math.random() * 420000;
+    window.setTimeout(() => {
+      if (!document.hidden) transformIntoButterfly();
+      scheduleNext();
+    }, delay);
+  }
+  scheduleNext();
 })();
 </script>
 
+<script type="module" src="./firebase-integration.js"></script>
 </body>
 </html>
